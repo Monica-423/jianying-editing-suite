@@ -41,6 +41,20 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(asset.parent, output / "media")
         self.assertEqual(portable.sha(self.draft / "draft_content.json"), source_digest)
 
+    def test_empty_optional_business_config_and_undecodable_timeline(self):
+        (self.draft / "draft_biz_config.json").touch()
+        portable.pack(self.draft, self.zip, json.loads)
+        with zipfile.ZipFile(self.zip) as archive:
+            self.assertNotIn("draft/draft_biz_config.json", archive.namelist())
+
+        timeline = self.draft / "draft_content.json"
+        timeline.write_bytes(b"opaque saved draft")
+        invalid = self.root / "undecodable.zip"
+        with self.assertRaisesRegex(ValueError, "Cannot decode draft_content.json"):
+            portable.pack(self.draft, invalid, json.loads)
+        self.assertFalse(invalid.exists())
+        self.assertEqual(timeline.read_bytes(), b"opaque saved draft")
+
     def test_rejects_missing_or_tampered_media_and_unsafe_member(self):
         portable.pack(self.draft, self.zip, json.loads)
         with zipfile.ZipFile(self.zip) as original:

@@ -13,6 +13,7 @@
       "tail_ms": 300
     }
   ],
+  "visual_asset_manifest": "visual-assets.json",
   "music": {"mode": "none"},
   "caption_reviewed": true
 }

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "assets": [],
+  "source_reviews": {
+    "S001": {
+      "kind": "capture",
+      "static_ranges": []
+    }
+  }
+}

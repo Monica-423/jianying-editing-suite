@@ -84,7 +84,17 @@ def pack(source, output, decode):
         raise ValueError("Choose a new ZIP location outside the source draft")
     selected = drafts(source)
     before = {name: sha(checked_path(source / name)) for name in selected}
-    documents = {name: decode((source / name).read_bytes()) for name in selected if name.endswith(".json")}
+    documents = {}
+    for name in selected:
+        if not name.endswith(".json"):
+            continue
+        data = (source / name).read_bytes()
+        if name == "draft_biz_config.json" and not data:
+            continue  # Jianying can save this optional sidecar empty.
+        try:
+            documents[name] = decode(data)
+        except (ValueError, RuntimeError) as error:
+            raise ValueError(f"Cannot decode {name} for a portable draft ZIP") from error
     timelines = [value for name, value in documents.items() if name.endswith("draft_content.json")]
     assets = {}
     path_map = {}
@@ -123,7 +133,7 @@ def pack(source, output, decode):
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".draft-pack-") as tmp:
         tmp = Path(tmp)
         payload = {f"draft/{name}": dump(walk(value, replace)) for name, value in documents.items()}
-        payload.update({f"draft/{name}": source / name for name in selected if name not in documents})
+        payload.update({f"draft/{name}": source / name for name in selected if name in COPY_FILES})
         payload.update(assets)
         entries = {
             name: {"size": value.stat().st_size if isinstance(value, Path) else len(value),
