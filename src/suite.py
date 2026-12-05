@@ -156,6 +156,14 @@ def main():
             draft = Path(state["draft"])
             validate(draft, app)
             if not bundle.exists():
+                cover = draft / "draft_cover.jpg"
+                if not cover.exists():
+                    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", state["preview"],
+                                    "-frames:v", "1", "-vf", "scale=480:-2", str(cover)], check=True)
+                metadata = draft / "draft_meta_info.json"
+                details = read(metadata)
+                details["draft_cover"] = cover.name
+                metadata.write_bytes(dump(details))
                 pack(draft, bundle, codec(app)[0])
             write_handoff(args.project, state)
             result["bundle"] = str(bundle)
