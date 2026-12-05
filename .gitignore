@@ -1,0 +1,7 @@
+.local/
+private/
+out/
+.env
+*.pending
+__pycache__/
+*.pyc

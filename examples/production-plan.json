@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "fps": 30,
+  "draft_name": "合成剪辑样例",
+  "segments": [
+    {
+      "id": "opening",
+      "source_id": "S001",
+      "source_start_us": 0,
+      "frames": 180,
+      "text": "剪辑交付环境检查。",
+      "lead_ms": 250,
+      "tail_ms": 300
+    }
+  ],
+  "music": {"mode": "none"},
+  "caption_reviewed": true
+}

@@ -1,0 +1,114 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+import json
+import sys
+import unittest
+import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import portable
+from suite import restore
+
+
+class HandoffTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.draft = self.root / "source"
+        self.draft.mkdir()
+        self.media = self.root / "raw.mp4"
+        self.media.write_bytes(b"synthetic-media")
+        timeline = {"materials": {"videos": [{"id": "clip", "path": str(self.media)}]},
+                    "tracks": [{"type": "video", "segments": [{"material_id": "clip"}]}]}
+        (self.draft / "draft_content.json").write_bytes(portable.dump(timeline))
+        (self.draft / "draft_meta_info.json").write_bytes(portable.dump({"draft_id": "original", "tm_duration": 3000000}))
+        self.zip = self.root / "example.zip"
+
+    def test_rebased_copy_with_source_unavailable(self):
+        portable.pack(self.draft, self.zip, json.loads)
+        source_digest = portable.sha(self.draft / "draft_content.json")
+        self.media.rename(self.root / "moved-away.mp4")
+        output = self.root / "恢复目录 with spaces"
+        output.mkdir()
+        portable.extract(self.zip, output)
+        portable.relink(output, output, output, "new-identity")
+        timeline = portable.read(output / "draft_content.json")
+        asset = Path(timeline["materials"]["videos"][0]["path"])
+        self.assertEqual(asset.read_bytes(), b"synthetic-media")
+        self.assertEqual(asset.parent, output / "media")
+        self.assertEqual(portable.sha(self.draft / "draft_content.json"), source_digest)
+
+    def test_rejects_missing_or_tampered_media_and_unsafe_member(self):
+        portable.pack(self.draft, self.zip, json.loads)
+        with zipfile.ZipFile(self.zip) as original:
+            payload = {name: original.read(name) for name in original.namelist()}
+        media = next(name for name in payload if name.startswith("media/"))
+        for case, override in (("tampered", {**payload, media: b"bad-data"}),
+                               ("missing", {k: v for k, v in payload.items() if k != media}),
+                               ("unsafe", {**payload, "../outside": b"bad"})):
+            with self.subTest(case=case):
+                bad = self.root / (case + ".zip")
+                with zipfile.ZipFile(bad, "x") as archive:
+                    for name, data in override.items():
+                        archive.writestr(name, data)
+                with self.assertRaises(ValueError):
+                    portable.extract(bad, self.root / "unpacked")
+                self.assertFalse((self.root / "unpacked").exists())
+        self.media.unlink()
+        with self.assertRaises(FileNotFoundError):
+            portable.pack(self.draft, self.root / "missing-source.zip", json.loads)
+
+    def test_register_resume_and_duplicate_with_mocked_native_reader(self):
+        portable.pack(self.draft, self.zip, json.loads)
+        projects = self.root / "Projects"
+        projects.mkdir()
+        running = [True]
+
+        def validate(path, app):
+            asset = portable.read(path / "draft_content.json")["materials"]["videos"][0]["path"]
+            self.assertTrue(Path(asset).is_file())
+            return {"native_read": "passed"}
+
+        with patch.dict(sys.modules, {
+            "draft_backend": SimpleNamespace(running=lambda: running[0]),
+            "native_bridge": SimpleNamespace(validate=validate),
+        }):
+            with self.assertRaisesRegex(ValueError, "exit Jianying"):
+                restore(self.zip, projects, "草稿", None, True)
+            running[0] = False
+            staged = restore(self.zip, projects, "草稿", None, False)
+            self.assertFalse(staged["registered"])
+            installed = restore(self.zip, projects, "草稿", None, True)
+            self.assertTrue(installed["registered"])
+            self.assertTrue(restore(self.zip, projects, "草稿", None, True)["reused"])
+        index = portable.read(projects / "root_meta_info.json")
+        self.assertEqual(index["draft_ids"], 1)
+        self.assertEqual(index["all_draft_store"][0]["draft_name"], "草稿")
+
+    def test_preserves_index_changed_during_registration(self):
+        portable.pack(self.draft, self.zip, json.loads)
+        projects = self.root / "Projects"
+        projects.mkdir()
+        existing = {"root_path": str(projects), "all_draft_store": [], "draft_ids": 0}
+        index = projects / "root_meta_info.json"
+        index.write_bytes(portable.dump(existing))
+        concurrent = {**existing, "user_field": "new value"}
+
+        def validate(path, app):
+            index.write_bytes(portable.dump(concurrent))
+            return {"native_read": "passed"}
+
+        with patch.dict(sys.modules, {
+            "draft_backend": SimpleNamespace(running=lambda: False),
+            "native_bridge": SimpleNamespace(validate=validate),
+        }):
+            with self.assertRaisesRegex(ValueError, "index changed"):
+                restore(self.zip, projects, "草稿", None, True)
+        self.assertEqual(portable.read(index), concurrent)
+
+
+if __name__ == "__main__":
+    unittest.main()
