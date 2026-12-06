@@ -1,12 +1,13 @@
 [CmdletBinding()]
-param([switch]$Offline, [switch]$Repair, [string]$ArchiveCache, [string]$App)
+param([switch]$Offline, [switch]$Repair, [string]$ArchiveCache, [string]$App, [string]$Workspace)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+$workspaceRoot = if ($Workspace) { (Resolve-Path -LiteralPath $Workspace).Path } else { $root }
 $installer = Join-Path $root 'third-party/jianying-draft-collab/install.ps1'
 $settings = @{
-    RuntimeRoot = (Join-Path $root '.local/runtime')
-    SkillRoot = (Join-Path $root '.local/upstream-skill/jianying-draft-collab')
+    RuntimeRoot = (Join-Path $workspaceRoot '.local/runtime')
+    SkillRoot = (Join-Path $workspaceRoot '.local/upstream-skill/jianying-draft-collab')
     Offline = $Offline
     Repair = $Repair
 }

@@ -1,12 +1,12 @@
 ---
 name: jianying-editing-suite
-description: "将 Windows 本机素材交付为可编辑剪映草稿、预览和精调交接单，支持现有草稿再封装与恢复。"
+description: "统筹从素材到成片的剪映项目，包括取材、剪辑计划、可编辑草稿、预览和人工精调交接。用于用户要求跨多个环节完成整片制作时。"
 ---
 
 # 剪映全链路剪辑
 
-先运行 `scripts/run.ps1` 的 `doctor`，按 README 完成首次原生探测及合成验收。开工时确认素材、目标时长、受众、字幕和人工精调要求。通过 `prepare` 生成原素材哈希、时码与采样帧。经任务授权后用 `analyze`，从转写和可见证据选镜头，将未知细节标注给用户。
+从本技能目录的上两级定位源码根。按 [README](../../README.md) 定位 `scripts/run.ps1` 和所选工作区，开工时确认素材、目标时长、受众、字幕和人工精调要求。用 `doctor` 检查能力。首次部署或剪映版本变化时先执行相应的原生探测与合成验收。
 
-依据 `examples/production-plan.json` 写计划，参照 `examples/visual-assets.json` 记录本次项目的实际视觉来源。通过运行时文档选择 `music.mode=score`（经校验的乐谱）、`file`（授权配乐）或 `none`。按用户提供素材选择旁白、字幕与镜头变更；对已保存草稿保留原稿和时间线。用 `build` 产出预览和草稿包。对于可解码的本地草稿，用 `pack` 从原稿读取并生成新 ZIP。遇到草稿解码错误时，保留原稿并报告受影响的文件。
-
-用 `restore` 在孤立目录验证素材；应用已经退出时可加 `--register` 登记到当前用户剪映。重新打开首页检查草稿名称、时长和封面。把剪映首页可见、编辑器播放、保存重开和导出分别记录。交给用户时提供预览、草稿名称和按时间码排列的精调任务。
+1. 用 [素材准备](../jianying-media-prepare/SKILL.md) 核对素材并生成时码和采样帧。需要线上转写和视觉分析时，按 [素材分析](../jianying-media-analysis/SKILL.md) 获取证据。根据可见证据选镜头，记录待核细节。
+2. 编排镜头、旁白和字幕，必要时参考 [配音字幕](../jianying-voice-captions/SKILL.md) 和 [配乐混音](../jianying-music/SKILL.md)。按 [视觉素材](../jianying-visual-assets/SKILL.md) 核对实际画面来源。
+3. 用 [草稿构建](../jianying-draft-build/SKILL.md) 交付可编辑草稿、完整预览和按时间码的精调交接。如果任务包含已有草稿再封装或迁移，用 [草稿迁移](../jianying-draft-transfer/SKILL.md) 保全原稿，再验证隔离副本。
