@@ -19,15 +19,15 @@
 
 | 目录 | 用途 |
 | --- | --- |
-| `D:\jianying-editing-suite` | 开发仓库，保留 Git 历史、开发环境和原有项目产物。 |
-| `D:\jianying-editing-suite-deploy` | 本地部署，`deployment.json` 指向 `releases/<commit>/`，独立 `.local/runtime/` 保存锁定 Python 和音乐环境，`private/` 保存剪辑项目及回执。 |
+| `D:\jianying-editing-suite-deploy` | 开发仓库，保留 Git 历史和独立开发环境。 |
+| `D:\jianying-editing-suite` | 本地部署，`deployment.json` 指向 `releases/<commit>/`，独立 `.local/runtime/` 保存锁定 Python 和音乐环境，`private/` 保存剪辑项目及回执。 |
 
 ## 部署
 
 准备本机剪映专业版、PowerShell 7、Windows Python 3.11+ 和 Git。在开发仓库执行以下命令，`--ref` 可传入指定提交。持有锁定下载物时，可在 `setup.ps1` 命令末尾加上 `-Offline -ArchiveCache <目录>`。安装和运行脚本都支持用 `-App <剪映安装目录>` 选择自定义安装。
 
 ```powershell
-$deploy = 'D:\jianying-editing-suite-deploy'
+$deploy = 'D:\jianying-editing-suite'
 $stage = python -B .\scripts\deploy.py --workspace $deploy stage --ref HEAD | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw '部署源码准备失败' }
 & (Join-Path $stage.source 'scripts/setup.ps1') -Workspace $deploy
@@ -61,13 +61,13 @@ python -B .\scripts\deploy.py --workspace $deploy status
 在同一次 PowerShell 会话中先选择要使用的源码与运行时。部署区的项目可放在 `private/`，素材与产物也可用用户明确指定的绝对路径。
 
 ```powershell
-$workspace = 'D:\jianying-editing-suite-deploy'
+$workspace = 'D:\jianying-editing-suite'
 $receipt = Get-Content -Raw (Join-Path $workspace 'deployment.json') | ConvertFrom-Json
 $source = Join-Path $workspace $receipt.source
 $run = Join-Path $source 'scripts/run.ps1'
 ```
 
-调试开发版时设置 `$workspace = 'D:\jianying-editing-suite'`，将 `$run` 设为 `Join-Path $workspace 'scripts/run.ps1'`，并在调用时传入 `-Workspace $workspace`。也可显式传入 `-RuntimeRoot` 指定已有的运行根。
+调试开发版时设置 `$workspace = 'D:\jianying-editing-suite-deploy'`，将 `$run` 设为 `Join-Path $workspace 'scripts/run.ps1'`，并在调用时传入 `-Workspace $workspace`。也可显式传入 `-RuntimeRoot` 指定已有的运行根。
 
 ```powershell
 & $run -Workspace $workspace -SuiteArgs @('prepare', $newProject, $video)

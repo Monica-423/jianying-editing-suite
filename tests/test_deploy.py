@@ -57,3 +57,16 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(entry.read_text(encoding="utf-8"), "user skill")
         self.assertFalse((self.workspace / deploy.ACTIVE).exists())
         self.assertFalse((self.home / ".codex/skills").exists())
+
+    def test_workspace_relocation_requires_matching_previous_path(self):
+        original = self.workspace.with_name("original")
+        for path, content in deploy.forwarding_files(
+            original, self.home, deploy.catalog(deploy.source_root(self.workspace, self.first)), [self.transfer]
+        ):
+            deploy.atomic_write(path, content)
+        with self.assertRaisesRegex(ValueError, "different installation"):
+            deploy.activate(self.workspace, self.home, self.first, None)
+        moved = deploy.activate(self.workspace, self.home, self.first, None, original)
+        self.assertEqual(len(moved["mounted_files"]), 6)
+        self.assertTrue(all(self.workspace.as_posix() in Path(path).read_text(encoding="utf-8")
+                            for path in moved["mounted_files"]))

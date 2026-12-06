@@ -115,7 +115,7 @@ def forwarding_files(workspace, home, skills, selected):
             yield profile / name / "SKILL.md", forwarding_skill(workspace, name, skills[name])
 
 
-def activate(workspace, home, commit, requested):
+def activate(workspace, home, commit, requested, previous_workspace=None):
     source = source_root(workspace, commit)
     skills = catalog(source)
     if not (workspace / ".local/runtime/runtime-config.json").is_file():
@@ -127,10 +127,15 @@ def activate(workspace, home, commit, requested):
         if name not in skills:
             raise ValueError(f"Unknown skill: {name}")
     files = list(forwarding_files(workspace, home, skills, selected))
+    allowed_targets = {workspace.as_posix()}
+    if previous_workspace is not None:
+        allowed_targets.add(previous_workspace.as_posix())
     for path, _ in files:
         if path.is_file():
             existing = path.read_text(encoding="utf-8")
-            if MARKER not in existing or f"`{workspace.as_posix()}`" not in existing:
+            if MARKER not in existing or all(
+                f"将 `{target}` 作为部署工作区。" not in existing for target in allowed_targets
+            ):
                 raise ValueError(f"Existing skill belongs to a different installation: {path}")
     for path, content in files:
         atomic_write(path, content)
@@ -159,6 +164,9 @@ def main():
     activation = commands.add_parser("activate")
     activation.add_argument("commit")
     activation.add_argument("--skill", action="append", help="Mount this skill. Repeat for additional skills.")
+    activation.add_argument(
+        "--previous-workspace", type=Path, help="Allow replacing managed entries for this former deployment."
+    )
     commands.add_parser("status")
     args = parser.parse_args()
     workspace = args.workspace.resolve()
@@ -170,7 +178,8 @@ def main():
             commit, source = stage(workspace, args.ref)
             result = {"commit": commit, "source": str(source)}
         elif args.command == "activate":
-            result = activate(workspace, home, args.commit, args.skill)
+            previous = args.previous_workspace.resolve() if args.previous_workspace else None
+            result = activate(workspace, home, args.commit, args.skill, previous)
         else:
             result = status(workspace, home)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
