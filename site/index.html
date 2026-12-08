@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>剪映剪辑技能套件 · AI-Native 剪映专业版全链路工作流</title>
-  <meta name="description" content="面向 Windows 11 x64 的剪映专业版全链路编辑技能套件。通过一句话驱动任意 AI Agent，将原始素材目录交付为编号素材包与剪映首页可编辑四轨草稿。">
+  <title>剪映剪辑技能套件 · AI 替你做完初剪，剪映留给你精调</title>
+  <meta name="description" content="把素材文件夹交给 AI，自动看懂画面与原声、配好旁白字幕与原创配乐，直接交付到剪映专业版首页的可编辑草稿。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="剪映剪辑技能套件 · AI-Native 剪映专业版全链路工作流">
-  <meta property="og:description" content="把原始素材目录，直接变成剪映首页可编辑草稿。支持 9 项模块化技能、6 大 AI Agent 客户端与便携草稿交接。">
+  <meta property="og:title" content="剪映剪辑技能套件 · AI 替你做完初剪，剪映留给你精调">
+  <meta property="og:description" content="把素材文件夹交出去，打开剪映直接精调成片。省掉 80% 粗剪体力活，保留 100% 创作掌控权。">
   <meta property="og:url" content="https://monica-423.github.io/jianying-editing-suite/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Crect x='6' y='8' width='11' height='3.5' fill='%23FFFFFF'/%3E%3Crect x='6' y='14.25' width='20' height='3.5' fill='%23FFFFFF'/%3E%3Crect x='12' y='20.5' width='14' height='3.5' fill='%23A1A1AA'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
@@ -23,617 +23,318 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
             <rect x="2" y="4" width="10" height="3" fill="currentColor"></rect>
             <rect x="2" y="10.5" width="20" height="3" fill="currentColor"></rect>
-            <rect x="9" y="17" width="13" height="3" fill="currentColor" opacity="0.4"></rect>
+            <rect x="9" y="17" width="13" height="3" fill="currentColor" opacity="0.38"></rect>
           </svg>
         </span>
         <span class="brand-name">剪映剪辑技能套件</span>
-        <span class="version-pill">v0.1.1</span>
       </a>
 
       <nav class="main-nav" aria-label="主导航">
-        <a href="#workflow">核心机制</a>
-        <a href="#workbench">交付预览</a>
-        <a href="#skills">9 项能力</a>
-        <a href="#ecosystem">多端与文档</a>
-        <a href="#release">发行与验证</a>
+        <a href="#why">为什么选它</a>
+        <a href="#scenarios">能做什么</a>
+        <a href="#deliverable">拿到什么</a>
+        <a href="#start">开始使用</a>
       </nav>
 
       <div class="header-actions">
         <a class="nav-ext" href="https://github.com/Monica-423/jianying-editing-suite" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="#prompt-hub">一句话接入</a>
+        <a class="btn btn-primary btn-sm" href="#prompt-hub">一句话开始</a>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <!-- Hero -->
+    <!-- 1. Hero + One-Sentence Prompt Card -->
     <section id="top" class="section hero-section" aria-labelledby="hero-title">
       <div class="shell hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Windows 11 x64 · Agent Skills · v0.1.1</p>
-          <h1 id="hero-title">把原始素材目录，<br>直接变成剪映首页可编辑草稿。</h1>
+          <p class="eyebrow">剪映专业版 · AI 协作剪辑</p>
+          <h1 id="hero-title">把素材文件夹交出去，<br>打开剪映直接精调成片。</h1>
           <p class="hero-lead">
-            给任意 AI Agent 发一句话，自动完成素材哈希核验、原片时间码画面与原声理解、旁白对齐、原创避让配乐和四轨时间线装配；成品按数字分组回传原目录并登记到剪映专业版首页。
+            AI 替你干完初剪最耗时的 80%——看懂每段实拍画面与原声、挑镜头、配旁白与逐字字幕、铺上随人声起伏的原创配乐，然后把四轨分明的可编辑草稿直接放进你的剪映首页。
           </p>
-
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="https://github.com/Monica-423/jianying-editing-suite/releases/tag/v0.1.1" target="_blank" rel="noopener">
-              下载 v0.1.1 源码包
-            </a>
-            <a class="btn btn-secondary" href="https://github.com/Monica-423/jianying-editing-suite/blob/main/INSTALL_PROMPT.md" target="_blank" rel="noopener">
-              安装与验收清单
-            </a>
-          </div>
-
-          <dl class="kpi-strip" aria-label="核心规格指标">
-            <div class="kpi-cell">
-              <dt>模块化技能</dt>
-              <dd><strong>09</strong><span>整片统筹或单点调用</span></dd>
-            </div>
-            <div class="kpi-cell">
-              <dt>Agent 客户端</dt>
-              <dd><strong>06</strong><span>通用标准与主流宿主自动挂载</span></dd>
-            </div>
-            <div class="kpi-cell">
-              <dt>校验基线</dt>
-              <dd><strong>161</strong><span>受管文件与双清单哈希锁定</span></dd>
-            </div>
-          </dl>
+          <ul class="hero-points" aria-label="核心价值亮点">
+            <li>交回来的是剪映活草稿，不是改不动的黑盒视频</li>
+            <li>原始素材原封不动，交付包整齐回到原文件夹</li>
+            <li>不用记命令，一句话让你常用的 AI 助手装好就干活</li>
+          </ul>
         </div>
 
-        <!-- Interactive #1: Pure Monochrome Prompt Launcher -->
-        <aside id="prompt-hub" class="prompt-card" aria-labelledby="prompt-hub-title">
-          <div class="card-bar">
-            <h2 id="prompt-hub-title" class="card-title">给 AI Agent 的一句话</h2>
-            <span class="mono-tag">复制即用</span>
+        <aside id="prompt-hub" class="prompt-card" aria-labelledby="prompt-title">
+          <div class="prompt-head">
+            <h2 id="prompt-title">复制一句话，发给你的 AI</h2>
+            <span class="prompt-step-hint">无需写代码</span>
           </div>
 
-          <div class="tab-row" role="tablist" aria-label="选择任务场景">
-            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-scenario="install">首次安装</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="full-edit">整片剪辑</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="import-zip">导入 ZIP</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="audio-pack">配音配乐</button>
+          <div class="prompt-tabs" role="tablist" aria-label="选择常用话术">
+            <button type="button" class="prompt-tab is-active" role="tab" aria-selected="true" data-scenario="install">首次安装</button>
+            <button type="button" class="prompt-tab" role="tab" aria-selected="false" data-scenario="edit">帮我剪片</button>
+            <button type="button" class="prompt-tab" role="tab" aria-selected="false" data-scenario="import">导入草稿</button>
           </div>
 
-          <div class="client-bar" aria-label="选择 AI 客户端">
-            <span class="client-bar-label">客户端</span>
-            <div class="pill-group" role="group" aria-label="客户端切换">
-              <button type="button" class="client-pill is-active" data-client="all" aria-pressed="true">通用全端</button>
-              <button type="button" class="client-pill" data-client="antigravity" aria-pressed="false">Antigravity</button>
-              <button type="button" class="client-pill" data-client="codex" aria-pressed="false">Codex</button>
-              <button type="button" class="client-pill" data-client="claude" aria-pressed="false">Claude Code</button>
-              <button type="button" class="client-pill" data-client="cursor" aria-pressed="false">Cursor</button>
-              <button type="button" class="client-pill" data-client="workbuddy" aria-pressed="false">WorkBuddy</button>
-            </div>
-          </div>
-
-          <div class="prompt-output-wrap">
-            <blockquote id="prompt-text" class="prompt-output" tabindex="0"></blockquote>
-            <div class="prompt-actions">
-              <span id="prompt-meta" class="prompt-meta"></span>
-              <button type="button" id="copy-prompt-btn" class="btn btn-primary btn-sm">
-                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <rect x="5" y="5" width="8.5" height="8.5" rx="1"></rect>
-                  <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"></path>
-                </svg>
-                <span class="btn-label">复制提示词</span>
-              </button>
-            </div>
+          <div class="prompt-body">
+            <blockquote id="prompt-text" class="prompt-quote" tabindex="0"></blockquote>
+            <button type="button" id="copy-prompt-btn" class="btn btn-primary btn-block">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="5" y="5" width="8.5" height="8.5" rx="1"></rect>
+                <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"></path>
+              </svg>
+              <span class="btn-label">复制给 AI</span>
+            </button>
+            <p id="prompt-hint" class="prompt-hint"></p>
             <span id="copy-live" class="sr-only" aria-live="polite"></span>
           </div>
 
-          <details class="cli-drawer">
-            <summary>
-              <span>终端手动执行：4 步 PowerShell 部署命令</span>
-              <span class="mono-tag">deploy.py</span>
-            </summary>
-            <div class="cli-drawer-body">
-              <pre id="deploy-cmd-code"><code>$deploy = Join-Path $HOME 'jianying-editing-suite'
-$stage = python -B .\scripts\deploy.py --workspace $deploy stage --ref main | ConvertFrom-Json
-&amp; (Join-Path $stage.source 'scripts/setup.ps1') -Workspace $deploy
-python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code></pre>
-              <div class="cli-drawer-foot">
-                <span>默认工作区 <code>$HOME\jianying-editing-suite</code>，支持 <code>-Offline</code> 与 <code>-App</code></span>
-                <button type="button" id="copy-cmd-btn" class="btn btn-secondary btn-xs">复制命令</button>
-              </div>
-            </div>
-          </details>
+          <div class="prompt-foot">
+            适配 Antigravity · Codex · Claude Code · Cursor · WorkBuddy
+          </div>
         </aside>
       </div>
     </section>
 
-    <!-- Value Pillars -->
-    <section id="workflow" class="section border-top" aria-labelledby="pillars-title">
+    <!-- 2. Why an Editable Draft -->
+    <section id="why" class="section border-top surface-band" aria-labelledby="why-title">
       <div class="shell">
         <div class="section-head">
-          <span class="mono-label">01 / MECHANICS</span>
-          <h2 id="pillars-title">面向真实剪辑协作的三项底层机制</h2>
-          <p class="section-desc">从源素材保护、内容理解到可编辑交付，每一步均生成可核对的结构化回执，支持中断续跑与二次精调。</p>
-        </div>
-
-        <div class="pillars-grid">
-          <article class="pillar-card">
-            <span class="pillar-index">01</span>
-            <h3>源素材只读隔离与原目录回传</h3>
-            <p>
-              <code>prepare</code> 将源视频复制到工作区 <code>private/jobs/&lt;任务名&gt;/sources/</code> 并核对 SHA-256 哈希与完整解码；中间产物留在工作区，成品回传原素材目录下的 <code>剪映交付/&lt;任务名&gt;/</code>。
-            </p>
-            <div class="pillar-foot">sources.json · state.json</div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-index">02</span>
-            <h3>原片时间码画面与语音双理解</h3>
-            <p>
-              <code>analyze</code> 按 30 秒原片时间窗优先提交视频片段分析场景、动作与镜头运动；模型仅支持图像时自动转为带原片时间码的序列帧视觉分析，并同步输出词级语音转写。
-            </p>
-            <div class="pillar-foot">engineering/analysis/analysis.json</div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-index">03</span>
-            <h3>四轨可编辑草稿与便携交接包</h3>
-            <p>
-              <code>build</code> 交付数字前缀排序的 <code>剪映导入包/</code> 与已重连本地素材的 <code>剪映草稿/</code>，在剪映退出时自动登记首页；追加 <code>--handoff-zip</code> 按需生成 <code>Jianying-draft.zip</code>。
-            </p>
-            <div class="pillar-foot">剪映导入包 · 剪映草稿 · Jianying-draft.zip</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive #2: Delivery & 4-Track Timeline Workbench -->
-    <section id="workbench" class="section border-top surface-band" aria-labelledby="workbench-title">
-      <div class="shell">
-        <div class="section-head split-head">
-          <div>
-            <span class="mono-label">02 / DELIVERABLE PREVIEW</span>
-            <h2 id="workbench-title">输入、分析与剪映交付结构</h2>
-            <p class="section-desc">切换工程阶段查看数据流转；在交付阶段点击左侧目录或右侧轨道检视对应产物与精调说明。</p>
-          </div>
-
-          <div class="stage-tabs" role="tablist" aria-label="工程阶段切换">
-            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="input">01 输入</button>
-            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="analyze">02 分析</button>
-            <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-stage="delivery">03 交付</button>
-          </div>
-        </div>
-
-        <div class="workbench-frame">
-          <!-- Stage 1 Panel -->
-          <div class="stage-panel" data-stage-panel="input" hidden>
-            <div class="stage-two-col">
-              <div class="panel-box">
-                <div class="panel-box-head">
-                  <span class="mono-label">原始素材目录</span>
-                  <span class="mono-tag">D:\素材\新品发布\</span>
-                </div>
-                <ul class="artifact-list">
-                  <li>
-                    <span class="file-badge">MP4</span>
-                    <div><strong>01_开场全景.mp4</strong><span>30 fps · 1920×1080 · 00:08.50</span></div>
-                  </li>
-                  <li>
-                    <span class="file-badge">MOV</span>
-                    <div><strong>02_操作演示.mov</strong><span>30 fps · 1920×1080 · 00:14.20</span></div>
-                  </li>
-                  <li>
-                    <span class="file-badge">MP4</span>
-                    <div><strong>03_细节收尾.mp4</strong><span>30 fps · 1920×1080 · 00:07.30</span></div>
-                  </li>
-                </ul>
-                <p class="panel-note">传入目录时按文件名自然排序读取；需要自定义镜头顺序时依次传入视频路径，并可用 <code>--input-directory</code> 指定交付根目录。</p>
-              </div>
-
-              <div class="panel-box">
-                <div class="panel-box-head">
-                  <span class="mono-label">工作区副本回执</span>
-                  <span class="mono-tag">private/jobs/product-launch/</span>
-                </div>
-                <pre class="code-preview"><code>{
-  "id": "S001",
-  "path": "private/jobs/product-launch/sources/S001.mp4",
-  "input_directory": "D:\\素材\\新品发布",
-  "duration_us": 8500000,
-  "sha256": "8c4e...a91f"
-}</code></pre>
-                <div class="mini-checks">
-                  <span>完整视频解码</span>
-                  <span>SHA-256 哈希锁定</span>
-                  <span>采样帧与时码索引</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Stage 2 Panel -->
-          <div class="stage-panel" data-stage-panel="analyze" hidden>
-            <div class="stage-two-col">
-              <div class="panel-box">
-                <div class="panel-box-head">
-                  <span class="mono-label">结构化分析证据</span>
-                  <span class="mono-tag">engineering/analysis/analysis.json</span>
-                </div>
-                <pre class="code-preview"><code>{
-  "S001": {
-    "video_understanding": {
-      "mode": "agent_plan_video",
-      "chunk_duration_us": 30000000,
-      "chunks": [{
-        "start_us": 0, "end_us": 8500000,
-        "scene_parse": "validated",
-        "scenes": [{
-          "start_us": 0, "end_us": 4200000,
-          "subject": "操作台全景",
-          "action": "镜头平滑推进至核心组件"
-        }]
-      }]
-    },
-    "transcripts": [{ "offset_seconds": 0, "words": ["..."] }]
-  }
-}</code></pre>
-                <p class="panel-note">支持视频输入时以 <code>agent_plan_video</code> 理解；仅支持图像时自动转为带原片时间码的 <code>agent_plan_timed_frames</code>。</p>
-              </div>
-
-              <div class="panel-box">
-                <div class="panel-box-head">
-                  <span class="mono-label">帧精确剪辑计划</span>
-                  <span class="mono-tag">production-plan.json</span>
-                </div>
-                <pre class="code-preview"><code>{
-  "version": 1,
-  "fps": 30,
-  "draft_name": "新品发布-12s精选",
-  "segments": [
-    { "id": "opening", "source_id": "S001", "source_start_us": 0, "frames": 126,
-      "text": "把原始素材目录直接变成剪映可编辑草稿。", "lead_ms": 250, "tail_ms": 300 },
-    { "id": "demo", "source_id": "S002", "source_start_us": 2000000, "frames": 132,
-      "text": "画面动作、词级字幕与避让配乐按帧对齐。", "lead_ms": 200, "tail_ms": 250 }
-  ],
-  "music": { "mode": "score" },
-  "caption_reviewed": true
-}</code></pre>
-                <div class="mini-checks">
-                  <span>帧率时长校验</span>
-                  <span>超时隙配音汇总</span>
-                  <span>状态码断点续跑</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Stage 3 Panel (Default Active) -->
-          <div class="stage-panel is-active" data-stage-panel="delivery">
-            <div class="delivery-grid">
-              <!-- Left: File Tree -->
-              <div class="tree-pane">
-                <div class="panel-box-head">
-                  <span class="mono-label">交付目录</span>
-                  <span class="mono-tag">剪映交付/样例项目/</span>
-                </div>
-                <div class="tree-list" role="listbox" aria-label="交付目录浏览">
-                  <button type="button" class="tree-item" data-inspect="audio" aria-selected="false">
-                    <span class="tree-prefix">001</span>
-                    <span class="tree-name">剪映导入包 / 001-音频/</span>
-                    <span class="tree-meta">旁白与配乐分轨 WAV</span>
-                  </button>
-                  <button type="button" class="tree-item is-selected" data-inspect="video" aria-selected="true">
-                    <span class="tree-prefix">002</span>
-                    <span class="tree-name">剪映导入包 / 002-视频/</span>
-                    <span class="tree-meta">编号排序镜头与动画</span>
-                  </button>
-                  <button type="button" class="tree-item" data-inspect="image" aria-selected="false">
-                    <span class="tree-prefix">003</span>
-                    <span class="tree-name">剪映导入包 / 003-图像/</span>
-                    <span class="tree-meta">静图、封面与证据截图</span>
-                  </button>
-                  <button type="button" class="tree-item" data-inspect="subtitle" aria-selected="false">
-                    <span class="tree-prefix">004</span>
-                    <span class="tree-name">剪映导入包 / 004-字幕/</span>
-                    <span class="tree-meta">词级对齐 SRT 字幕</span>
-                  </button>
-                  <button type="button" class="tree-item" data-inspect="draft" aria-selected="false">
-                    <span class="tree-prefix">JY</span>
-                    <span class="tree-name">剪映草稿 /</span>
-                    <span class="tree-meta">已重连素材 · 首页可打开</span>
-                  </button>
-                  <button type="button" class="tree-item" data-inspect="zip" aria-selected="false">
-                    <span class="tree-prefix">ZIP</span>
-                    <span class="tree-name">Jianying-draft.zip</span>
-                    <span class="tree-meta">按需 --handoff-zip 生成</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Right: 4-Track Monochrome Timeline -->
-              <div class="timeline-pane">
-                <div class="panel-box-head">
-                  <span class="mono-label">四轨可编辑时间线 · 30 FPS · 1920×1080</span>
-                  <span class="timeline-badge">剪映首页已登记</span>
-                </div>
-
-                <div class="timeline-scroll">
-                  <div class="timeline-canvas">
-                    <div class="ruler" aria-hidden="true">
-                      <span>00:00.0</span>
-                      <span>00:03.0</span>
-                      <span>00:06.0</span>
-                      <span>00:09.0</span>
-                      <span>00:12.0</span>
-                    </div>
-
-                    <div class="tracks">
-                      <button type="button" class="track-row is-selected" data-inspect="video">
-                        <span class="track-label"><strong>V1</strong> 视频</span>
-                        <span class="track-lane lane-video">
-                          <span class="clip clip-v" style="width: 35%;">S001 · 开场全景</span>
-                          <span class="clip clip-v" style="width: 37%;">S002 · 操作演示</span>
-                          <span class="clip clip-v" style="width: 28%;">S003 · 结论收尾</span>
-                        </span>
-                      </button>
-
-                      <button type="button" class="track-row" data-inspect="subtitle">
-                        <span class="track-label"><strong>T1</strong> 字幕</span>
-                        <span class="track-lane lane-text">
-                          <span class="clip clip-t" style="left: 2%; width: 31%;">单行词级字幕 #01</span>
-                          <span class="clip clip-t" style="left: 37%; width: 32%;">单行词级字幕 #02</span>
-                          <span class="clip clip-t" style="left: 74%; width: 23%;">单行字幕 #03</span>
-                        </span>
-                      </button>
-
-                      <button type="button" class="track-row" data-inspect="audio">
-                        <span class="track-label"><strong>A1</strong> 旁白</span>
-                        <span class="track-lane lane-voice">
-                          <span class="clip clip-a" style="left: 2%; width: 31%;">48 kHz 旁白 #01</span>
-                          <span class="clip clip-a" style="left: 37%; width: 32%;">48 kHz 旁白 #02</span>
-                          <span class="clip clip-a" style="left: 74%; width: 23%;">48 kHz #03</span>
-                        </span>
-                      </button>
-
-                      <button type="button" class="track-row" data-inspect="bgm">
-                        <span class="track-label"><strong>A2</strong> 配乐</span>
-                        <span class="track-lane lane-bgm">
-                          <span class="bgm-wave" aria-hidden="true">
-                            <svg class="ducking-svg" viewBox="0 0 400 26" preserveAspectRatio="none">
-                              <path class="ducking-area" d="M0,26 L0,4 L8,4 L14,18 L126,18 L134,4 L144,4 L152,18 L272,18 L280,4 L292,4 L300,18 L386,18 L392,4 L400,4 L400,26 Z"></path>
-                              <path class="ducking-line" d="M0,4 L8,4 L14,18 L126,18 L134,4 L144,4 L152,18 L272,18 L280,4 L292,4 L300,18 L386,18 L392,4 L400,4"></path>
-                            </svg>
-                          </span>
-                          <span class="bgm-caption">原创乐谱 BGM · 旁白区间轻铺 / 空隙平缓抬升</span>
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Unified Inspector Bar -->
-            <div class="inspector-bar" id="inspector-bar" aria-live="polite">
-              <div class="inspector-cell">
-                <span class="mono-label">当前选中</span>
-                <strong id="inspect-title">002-视频 / V1 视频主轨</strong>
-              </div>
-              <div class="inspector-cell">
-                <span class="mono-label">构建与校验机制</span>
-                <p id="inspect-detail">按数字前缀编号排序的实拍镜头与动画视频，草稿内路径自动重连为本机可读取文件并通过原生桥接读回校验。</p>
-              </div>
-              <div class="inspector-cell">
-                <span class="mono-label">剪映内二次精调</span>
-                <p id="inspect-tip">打开草稿后可直接微调入出点、转场或替换单镜头，其余音轨与字幕保持原有对齐。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive #3: 9 Modular Skills Scenario Router -->
-    <section id="skills" class="section border-top" aria-labelledby="skills-title">
-      <div class="shell">
-        <div class="section-head split-head">
-          <div>
-            <span class="mono-label">03 / MODULAR SKILLS</span>
-            <h2 id="skills-title">9 项独立技能：可整片统筹，也可单点切入</h2>
-            <p class="section-desc">全部技能遵循开放 Agent Skills 规范并共用同一锁定运行时，按当前制作需求筛选。</p>
-          </div>
-          <div class="filter-bar" role="group" aria-label="按使用场景筛选技能">
-            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">全部 <span>9</span></button>
-            <button type="button" class="filter-btn" data-filter="pipeline" aria-pressed="false">从零成片 <span>4</span></button>
-            <button type="button" class="filter-btn" data-filter="audio" aria-pressed="false">音频与字幕 <span>2</span></button>
-            <button type="button" class="filter-btn" data-filter="visual" aria-pressed="false">视觉审核 <span>1</span></button>
-            <button type="button" class="filter-btn" data-filter="transfer" aria-pressed="false">迁移与导入 <span>2</span></button>
-          </div>
-        </div>
-
-        <div id="skills-grid" class="skills-grid" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- Multi-Client Ecosystem & Dual-Track Docs -->
-    <section id="ecosystem" class="section border-top surface-band" aria-labelledby="ecosystem-title">
-      <div class="shell eco-grid">
-        <div class="eco-col">
-          <span class="mono-label">04 / MULTI-CLIENT DEPLOYMENT</span>
-          <h2 id="ecosystem-title">一次部署，自动适配 6 大客户端</h2>
+          <p class="eyebrow">为什么是剪映草稿</p>
+          <h2 id="why-title">省掉重复体力活，保留 100% 审美决定权。</h2>
           <p class="section-desc">
-            <code>scripts/deploy.py</code> 从指定 Git 提交导出只读快照至 <code>releases/&lt;commit&gt;/</code>，自动写入通用与已安装宿主的转发入口，并将客户端清单持久化到 <code>deployment.json</code>。
+            纯手动粗剪太耗时，一键成片工具又总差一口气却无从下手修改。这套工作流把两者拆开：机械重复交给 AI，最终质感留给你在剪映里掌控。
           </p>
-
-          <div class="table-scroll">
-            <table class="spec-table">
-              <thead>
-                <tr>
-                  <th>客户端</th>
-                  <th>用户级挂载目录</th>
-                  <th>方式</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>agents</code></td>
-                  <td><code>~/.agents/skills/</code></td>
-                  <td>默认始终挂载</td>
-                </tr>
-                <tr>
-                  <td><code>antigravity</code></td>
-                  <td><code>~/.gemini/config/skills/</code></td>
-                  <td>自动 / <code>--client antigravity</code></td>
-                </tr>
-                <tr>
-                  <td><code>codex</code></td>
-                  <td><code>~/.codex/skills/</code></td>
-                  <td>自动 / <code>--client codex</code></td>
-                </tr>
-                <tr>
-                  <td><code>claude</code></td>
-                  <td><code>~/.claude/skills/</code></td>
-                  <td>自动 / <code>--client claude</code></td>
-                </tr>
-                <tr>
-                  <td><code>cursor</code></td>
-                  <td><code>~/.cursor/skills/</code></td>
-                  <td>自动 / <code>--client cursor</code></td>
-                </tr>
-                <tr>
-                  <td><code>workbuddy</code></td>
-                  <td><code>~/.workbuddy/skills/</code></td>
-                  <td>自动 / <code>--client workbuddy</code></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
 
-        <div class="eco-col">
-          <span class="mono-label">05 / DUAL-TRACK DOCS</span>
-          <h2>使用型与维护型双轨文档入口</h2>
-          <p class="section-desc">
-            面向执行剪辑任务的 Agent 与接手二次开发的维护者分别提供直达文档，全部统一为简体中文且与源码契约同步。
-          </p>
+        <div class="value-list">
+          <article class="value-item">
+            <span class="value-num">01</span>
+            <h3>AI 先帮你把几十段素材看完</h3>
+            <p>不再一格一格拖进度条找画面。AI 会按原片时间把每段镜头拍了什么动作、人物说了什么话整理清楚，再按你的目标时长和节奏挑出合适片段。</p>
+          </article>
 
-          <div class="doc-stack">
-            <div class="doc-group">
-              <h3>使用型入口 · 终端用户与执行 Agent</h3>
-              <ul class="doc-links">
-                <li>
-                  <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/INSTALL_PROMPT.md" target="_blank" rel="noopener">
-                    <strong>INSTALL_PROMPT.md</strong>
-                    <span>一句提示词卡片与 Git / 源码 ZIP 确定性部署清单</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/docs/AI_AGENT_GUIDE.md#%E9%9D%A2%E5%90%91%E4%BD%BF%E7%94%A8%E5%9E%8B-agent" target="_blank" rel="noopener">
-                    <strong>docs/AI_AGENT_GUIDE.md · 使用篇</strong>
-                    <span>任务路由表、工作区定位、run.ps1 入口与状态回执</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/examples/production-plan.json" target="_blank" rel="noopener">
-                    <strong>examples/production-plan.json</strong>
-                    <span>标准剪辑计划与视觉素材来源清单样例</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
+          <article class="value-item">
+            <span class="value-num">02</span>
+            <h3>交回来的是活工程，想改哪帧改哪帧</h3>
+            <p>画面、字幕、旁白、配乐全部各归其轨。某个字想换个说法、某段节奏想紧半秒、某个镜头想替掉，在剪映里像自己亲手剪的一样直接调。</p>
+          </article>
 
-            <div class="doc-group">
-              <h3>维护型入口 · 开发者与 Coding Agent</h3>
-              <ul class="doc-links">
-                <li>
-                  <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/AGENTS.md" target="_blank" rel="noopener">
-                    <strong>AGENTS.md</strong>
-                    <span>46 行仓库根部维护路由：源码主权、校验命令与清单双同步</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">
-                    <strong>docs/ARCHITECTURE.md</strong>
-                    <span>运行时边界、数据流、仓库模块地图与持久化状态机制</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/docs/DEVELOPMENT.md" target="_blank" rel="noopener">
-                    <strong>docs/DEVELOPMENT.md</strong>
-                    <span>测试矩阵、多端调试、CI 晋级与 Release SHA-256 核验 SOP</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+          <article class="value-item">
+            <span class="value-num">03</span>
+            <h3>不弄乱素材库，交付清清爽爽</h3>
+            <p>你原本的素材文件夹原封不动。剪完后，原目录里会自动多出一个按音频、视频、图片、字幕排好顺序的交付目录，同时草稿直接出现在剪映首页。</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Release v0.1.1, Verification & Applicability -->
-    <section id="release" class="section border-top" aria-labelledby="release-title">
+    <!-- 3. 4 Everyday Creator Scenarios (+ Collapsible 9 Capabilities) -->
+    <section id="scenarios" class="section border-top" aria-labelledby="scenarios-title">
       <div class="shell">
         <div class="section-head">
-          <span class="mono-label">06 / RELEASE &amp; VERIFICATION</span>
-          <h2 id="release-title">v0.1.1 发行包、实测基线与适用范围</h2>
+          <p class="eyebrow">它能帮你做什么</p>
+          <h2 id="scenarios-title">从零出片，或只把最烦的一步交给它。</h2>
+          <p class="section-desc">
+            既可以丢进去一整个文件夹一条龙出初剪，也可以在你已经剪到一半时，只喊它来配音、做音乐或打包交接。
+          </p>
         </div>
 
-        <div class="release-grid">
-          <div class="release-card">
-            <div class="release-top">
-              <div>
-                <span class="version-pill">LATEST · v0.1.1</span>
-                <h3>剪映剪辑技能套件 v0.1.1</h3>
-              </div>
-              <span class="mono-tag">2026-12-08</span>
+        <div class="scenario-grid">
+          <article class="scenario-card">
+            <span class="scenario-tag">整片初剪</span>
+            <h3>一堆实拍素材，直接变成可精调草稿</h3>
+            <p>说出视频主题、受众和大概时长，AI 自动看片、写旁白、排镜头、加字幕、配音乐，把完整初剪直接放进剪映首页。</p>
+          </article>
+
+          <article class="scenario-card">
+            <span class="scenario-tag">旁白与字幕</span>
+            <h3>声音与字幕逐字对齐，省去手拉时间轴</h3>
+            <p>无论你已经录好干声，还是希望 AI 帮你配音，都能输出清晰的旁白轨与自然单行断句字幕，开口即合拍。</p>
+          </article>
+
+          <article class="scenario-card">
+            <span class="scenario-tag">原创配乐</span>
+            <h3>听得懂你什么时候说话的背景音乐</h3>
+            <p>按视频情绪生成原创器乐或接入授权音乐。你开口讲解时音乐轻铺在底层，画面停顿留白时再平缓抬升，不抢人声。</p>
+          </article>
+
+          <article class="scenario-card">
+            <span class="scenario-tag">跨电脑协作</span>
+            <h3>打包发给同事，打开剪映绝不丢素材</h3>
+            <p>需要换一台电脑精调或交接给剪辑同事时，一键生成包含全部媒体素材的交接包，对方发一句话就能完整还原到剪映首页。</p>
+          </article>
+        </div>
+
+        <details class="all-skills-drawer">
+          <summary>
+            <span>查看全部 9 项可单独调用的剪辑能力</span>
+            <span class="drawer-chevron" aria-hidden="true">+</span>
+          </summary>
+          <div id="skills-list" class="skills-list"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 4. What You Get in Jianying (Mobile-First Zero Horizontal Scroll) -->
+    <section id="deliverable" class="section border-top surface-band" aria-labelledby="deliverable-title">
+      <div class="shell">
+        <div class="section-head">
+          <p class="eyebrow">打开剪映，你会拿到什么</p>
+          <h2 id="deliverable-title">四轨清清楚楚，素材排好队等你精调。</h2>
+          <p class="section-desc">
+            点击下面任意一条轨道，直接查看打开剪映后你能怎么顺手微调它。
+          </p>
+        </div>
+
+        <div class="deliverable-layout">
+          <!-- Interactive 4-Layer In-Place Accordion Tracks -->
+          <div class="track-stack" aria-label="四轨剪映工程结构">
+            <div class="track-stack-head">
+              <span class="stack-title">剪映首页可直接打开的四轨草稿</span>
+              <span class="stack-badge">可二次精调</span>
             </div>
 
-            <p class="release-summary">
-              包含 161 个经哈希核验的公开源码、文档、技能与锁定上游清单文件，适合 Git 隔离部署或离线解压直用。
-            </p>
-
-            <div class="checksum-box">
-              <div class="checksum-head">
-                <span class="mono-label">SHA-256 · jianying-editing-suite-v0.1.1-source.zip</span>
-                <button type="button" id="copy-sha-btn" class="btn btn-secondary btn-xs">复制摘要</button>
+            <div class="track-item is-open" data-track="video">
+              <button type="button" class="track-trigger" aria-expanded="true" aria-controls="panel-video">
+                <div class="track-meta">
+                  <span class="track-name"><strong>视频轨</strong> · 挑好的镜头按节奏接好</span>
+                  <span class="track-toggle" aria-hidden="true">−</span>
+                </div>
+                <div class="track-visual visual-video" aria-hidden="true">
+                  <span style="flex: 35">开场全景</span>
+                  <span style="flex: 38">核心演示</span>
+                  <span style="flex: 27">结尾收口</span>
+                </div>
+              </button>
+              <div id="panel-video" class="track-detail">
+                每个镜头都已经按画面动作切好入出点并连好本地文件。打开剪映后，你可以直接拖长缩短、换转场，或者只把不满意的某一段替换掉。
               </div>
-              <code id="sha-value" class="sha-code">0984bd87fb5c1701dadc33e5c1e84f4f43549645817f0efc4ddf5eb553f0fa38</code>
             </div>
 
-            <div class="release-links">
-              <a class="btn btn-primary" href="https://github.com/Monica-423/jianying-editing-suite/releases/download/v0.1.1/jianying-editing-suite-v0.1.1-source.zip">
-                下载源码 ZIP
-              </a>
-              <a class="btn btn-secondary" href="https://github.com/Monica-423/jianying-editing-suite/releases/download/v0.1.1/SHA256SUMS.txt">
-                SHA256SUMS.txt
-              </a>
-              <a class="btn btn-ghost" href="https://github.com/Monica-423/jianying-editing-suite/releases/tag/v0.1.1" target="_blank" rel="noopener">
-                Release 说明
-              </a>
+            <div class="track-item" data-track="subtitle">
+              <button type="button" class="track-trigger" aria-expanded="false" aria-controls="panel-subtitle">
+                <div class="track-meta">
+                  <span class="track-name"><strong>字幕轨</strong> · 与人声逐句对齐的单行字幕</span>
+                  <span class="track-toggle" aria-hidden="true">+</span>
+                </div>
+                <div class="track-visual visual-outline" aria-hidden="true">
+                  <span style="flex: 32">字幕 #1</span>
+                  <span class="gap" style="flex: 5"></span>
+                  <span style="flex: 34">字幕 #2</span>
+                  <span class="gap" style="flex: 5"></span>
+                  <span style="flex: 24">字幕 #3</span>
+                </div>
+              </button>
+              <div id="panel-subtitle" class="track-detail" hidden>
+                每条字幕都按口播节奏断成易读的单行短句。在剪映里可以一键套用你常用的字体、字号和花字样式，修改错别字也不用重新对时间。
+              </div>
+            </div>
+
+            <div class="track-item" data-track="voice">
+              <button type="button" class="track-trigger" aria-expanded="false" aria-controls="panel-voice">
+                <div class="track-meta">
+                  <span class="track-name"><strong>旁白轨</strong> · 清晰干净的人声分轨</span>
+                  <span class="track-toggle" aria-hidden="true">+</span>
+                </div>
+                <div class="track-visual visual-soft" aria-hidden="true">
+                  <span style="flex: 32">旁白 01</span>
+                  <span class="gap" style="flex: 5"></span>
+                  <span style="flex: 34">旁白 02</span>
+                  <span class="gap" style="flex: 5"></span>
+                  <span style="flex: 24">旁白 03</span>
+                </div>
+              </button>
+              <div id="panel-voice" class="track-detail" hidden>
+                旁白和背景音乐完全分开存放。你想单独把某一句人声提亮、微调停顿呼吸感，或者重录其中一段替换进去，都不会影响到配乐。
+              </div>
+            </div>
+
+            <div class="track-item" data-track="music">
+              <button type="button" class="track-trigger" aria-expanded="false" aria-controls="panel-music">
+                <div class="track-meta">
+                  <span class="track-name"><strong>配乐轨</strong> · 随人声自动起伏的背景音乐</span>
+                  <span class="track-toggle" aria-hidden="true">+</span>
+                </div>
+                <div class="track-visual visual-music" aria-hidden="true">
+                  <svg viewBox="0 0 360 28" preserveAspectRatio="none">
+                    <path class="wave-fill" d="M0,28 L0,5 L10,5 L18,20 L118,20 L126,5 L138,5 L146,20 L254,20 L262,5 L274,5 L282,20 L348,20 L354,5 L360,5 L360,28 Z"></path>
+                    <path class="wave-stroke" d="M0,5 L10,5 L18,20 L118,20 L126,5 L138,5 L146,20 L254,20 L262,5 L274,5 L282,20 L348,20 L354,5 L360,5"></path>
+                  </svg>
+                </div>
+              </button>
+              <div id="panel-music" class="track-detail" hidden>
+                人声一出现音乐自动压低让路，空镜和转场瞬间再自然托起来。如果不满意风格，可以让 AI 按新情绪重新生成，或在剪映里直接替换整轨。
+              </div>
             </div>
           </div>
 
-          <div class="verify-card">
-            <h3>实测覆盖与验证记录</h3>
-            <ul class="verify-list">
+          <!-- Clean Folder Deliverable Card -->
+          <div class="folder-card">
+            <div class="track-stack-head">
+              <span class="stack-title">同时回传到你原目录的整齐交付包</span>
+              <span class="stack-badge">原素材不动</span>
+            </div>
+            <p class="folder-desc">
+              剪辑完成后，你的原始素材文件夹下会自动生成一份清晰归类好的「剪映交付」目录，方便随时复查或手动补充：
+            </p>
+            <ul class="folder-list">
               <li>
-                <strong>自动化回归</strong>
-                <span>顶层单元测试与隔离运行时 92 项测试覆盖草稿交接、视频直传/时序帧回退、多端部署与静态站点校验。</span>
+                <span class="folder-num">001</span>
+                <div><strong>音频</strong><span>旁白与配乐分轨，随时单独调节音量</span></div>
               </li>
               <li>
-                <strong>Windows CI</strong>
-                <span><code>windows-2025</code> runner（<a href="https://github.com/Monica-423/jianying-editing-suite/actions/runs/48045550861" target="_blank" rel="noopener">Run 48045550861</a>）通过单元测试与 161 文件归档校验。</span>
+                <span class="folder-num">002</span>
+                <div><strong>视频</strong><span>按出场顺序编好号的镜头与动画</span></div>
               </li>
               <li>
-                <strong>剪映原生基线</strong>
-                <span>在剪映专业版 11.9.3.14945 完成 12 秒合成项目创建、原生读回、首页编辑保存及 1080p MP4 导出解码（见 <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/VERIFICATION.md" target="_blank" rel="noopener">VERIFICATION.md</a>）。</span>
+                <span class="folder-num">003</span>
+                <div><strong>图像</strong><span>封面、静态讲解页与重点截图</span></div>
+              </li>
+              <li>
+                <span class="folder-num">004</span>
+                <div><strong>字幕</strong><span>校对对齐好的完整字幕文件</span></div>
+              </li>
+              <li>
+                <span class="folder-num">草稿</span>
+                <div><strong>剪映草稿（与可选交接包）</strong><span>本机首页直接打开；发同事时按需打包带走</span></div>
               </li>
             </ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <div class="scope-box">
-              <h4>适用范围与运行条件</h4>
-              <ul>
-                <li><strong>宿主环境</strong>：Windows 11 x64，本机安装剪映专业版、PowerShell 7、Python 3.11+（Git 路径需 Git）。</li>
-                <li><strong>离线与云端分工</strong>：素材准备、原创乐谱配乐、离线剪辑与草稿封装支持无密钥运行；视频理解、云端旁白与转写需在 <code>.local/runtime/.env</code> 配置 <code>VOLC_AGENT_API_KEY</code>。</li>
-                <li><strong>首页登记条件</strong>：写入 <code>root_meta_info.json</code> 需在剪映专业版保存并退出后执行。</li>
-                <li><strong>已知平台限制</strong>：剪映专业版 11.9.3.14945 编辑器内手工保存后的草稿再次封装为便携 ZIP 时可能改变字幕描边与布局；现有实测覆盖本机异路径恢复。</li>
-              </ul>
-            </div>
+    <!-- 5. 3 Steps to Start -->
+    <section id="start" class="section border-top" aria-labelledby="start-title">
+      <div class="shell">
+        <div class="section-head">
+          <p class="eyebrow">三步用起来</p>
+          <h2 id="start-title">像带一位剪辑助理一样，开口就行。</h2>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-num">01</span>
+            <h3>让 AI 自己装好</h3>
+            <p>复制下面的安装话术，粘贴到你正在用的 AI 助手里，它会自动拉取套件、配好环境并装进你的技能列表。</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">02</span>
+            <h3>把素材和想法交给它</h3>
+            <p>告诉它素材文件夹在哪、想剪多长、给谁看、要不要旁白和配乐，其余繁琐的粗剪和整理交给它跑完。</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">03</span>
+            <h3>打开剪映精调并导出</h3>
+            <p>在剪映专业版首页直接打开建好的草稿，做最后 20% 的审美微调，满意后照常一键导出成片。</p>
+          </li>
+        </ol>
+
+        <div class="cta-banner">
+          <div>
+            <h3>现在就试试把下一条视频的初剪交给 AI</h3>
+            <p>适用于 Windows 11 与剪映专业版；AI 画面分析、配音与转写按需接入模型服务，剪映手动保存后的草稿再打包限制见项目文档。</p>
+          </div>
+          <div class="cta-banner-actions">
+            <button type="button" id="copy-install-bottom" class="btn btn-primary">复制首次安装话术</button>
+            <a class="btn btn-secondary" href="https://github.com/Monica-423/jianying-editing-suite/blob/main/INSTALL_PROMPT.md" target="_blank" rel="noopener">查看完整安装指引</a>
           </div>
         </div>
       </div>
@@ -644,14 +345,15 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
     <div class="shell footer-inner">
       <div class="footer-meta">
         <strong>剪映剪辑技能套件</strong>
-        <span>工作流源自 <a href="https://github.com/yuxuan6426/clipsignal" target="_blank" rel="noopener">ClipSignal</a>（Apache-2.0）与 <a href="https://github.com/yuxuan6426/jianying-draft-collab" target="_blank" rel="noopener">剪映草稿协作</a>（MIT）</span>
+        <span>开源免费 · 源自 <a href="https://github.com/yuxuan6426/clipsignal" target="_blank" rel="noopener">ClipSignal</a> 与 <a href="https://github.com/yuxuan6426/jianying-draft-collab" target="_blank" rel="noopener">剪映草稿协作</a></span>
       </div>
-      <div class="footer-links">
-        <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/README.md" target="_blank" rel="noopener">README</a>
-        <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener">第三方说明</a>
-        <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/docs/DEVELOPMENT_LOG.md" target="_blank" rel="noopener">开发记录</a>
-        <a href="https://github.com/Monica-423/jianying-editing-suite" target="_blank" rel="noopener">GitHub</a>
-      </div>
+      <nav class="footer-links" aria-label="仓库与开发者链接">
+        <a href="https://github.com/Monica-423/jianying-editing-suite" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/Monica-423/jianying-editing-suite/releases/tag/v0.1.1" target="_blank" rel="noopener">v0.1.1 源码下载</a>
+        <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/AGENTS.md" target="_blank" rel="noopener">开发者文档</a>
+        <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/VERIFICATION.md" target="_blank" rel="noopener">验收记录</a>
+        <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener">许可说明</a>
+      </nav>
     </div>
   </footer>
 </body>
