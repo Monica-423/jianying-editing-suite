@@ -11,4 +11,4 @@ description: "在 Windows 本地对剪映项目的原始视频做解码检查、
 & $run -Workspace $workspace -SuiteArgs @('prepare', $newProject, $video1, $video2)
 ```
 
-将用户指定的视频按预期顺序传入，项目目录须为新目录。安装后首次使用前按 README 验收本地能力。准备过程中会检查完整解码，生成 `sources.json`、`state.json` 和 `engineering/` 下的采样帧及时间戳。保留原始视频和原始路径，后续命令会按哈希核对。用原视频对应时码复核需要精确确认的动作和镜头切点。
+将用户指定的视频按预期顺序传入，项目目录须为工作区 `private/jobs/` 下的新目录。安装后首次使用前按 README 验收本地能力。准备过程中会将素材复制到项目 `sources/`，校验副本哈希，并生成 `sources.json`、`state.json` 和 `engineering/` 下的采样帧及时间戳。`sources.json` 同时保留原输入路径和工作区副本路径。后续处理只读工作副本，用户原素材保持不变。

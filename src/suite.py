@@ -212,6 +212,8 @@ def main():
     analyze.add_argument("project", type=Path)
     build = actions.add_parser("build")
     build.add_argument("project", type=Path)
+    build.add_argument("--handoff-zip", action="store_true",
+                       help="Include Jianying-draft.zip for an explicit handoff request")
     package = actions.add_parser("pack")
     package.add_argument("draft", type=Path)
     package.add_argument("archive", type=Path)
@@ -249,16 +251,18 @@ def main():
         result = analyze_video(args.project)
     elif args.command == "build":
         from video import build as build_video
-        os.environ["JY_DEFER_REGISTRATION"] = "1"
-        result = build_video(args.project)
+        result = build_video(args.project, handoff_zip=args.handoff_zip)
         state = read(args.project / "state.json")
         if state.get("stage") == "built":
-            bundle = args.project / "delivery/Jianying-draft.zip"
             app = native_runtime.resolve_app(args.app)[0]
             from draft_ops import codec
             from native_bridge import validate
             draft = Path(state["draft"])
             validate(draft, app)
+            if args.handoff_zip:
+                bundle = args.project / "delivery/Jianying-draft.zip"
+            else:
+                bundle = args.project / "engineering/Jianying-draft.zip"
             if not bundle.exists():
                 cover = draft / "draft_cover.jpg"
                 if not cover.exists():
@@ -269,8 +273,25 @@ def main():
                 details["draft_cover"] = cover.name
                 metadata.write_bytes(dump(details))
                 pack(draft, bundle, codec(app)[0])
+            if args.handoff_zip:
+                result["bundle"] = str(bundle)
+            else:
+                bundle.unlink(missing_ok=True)
+            state["handoff_zip"] = str(args.project / "delivery/Jianying-draft.zip") if args.handoff_zip else None
             write_handoff(args.project, state)
-            result["bundle"] = str(bundle)
+            result["handoff_zip"] = state["handoff_zip"]
+            source_rows = read(args.project / "sources.json")
+            original = Path(source_rows[0].get("original_path", source_rows[0]["path"])).resolve()
+            delivery = original.parent / "剪映交付" / args.project.name
+            if delivery.exists():
+                raise ValueError(f"Delivery directory already exists; preserve it and choose a new project name: {delivery}")
+            delivery.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=delivery.parent, prefix=".jianying-delivery-") as staging:
+                staged_delivery = Path(staging) / delivery.name
+                shutil.copytree(args.project / "delivery", staged_delivery,
+                                ignore=None if args.handoff_zip else shutil.ignore_patterns("Jianying-draft.zip"))
+                staged_delivery.rename(delivery)
+            result["user_delivery"] = str(delivery)
     elif args.command == "pack":
         from draft_ops import codec
         from native_bridge import validate

@@ -5,7 +5,7 @@ description: "统筹从素材到成片的剪映项目，包括取材、剪辑计
 
 # 剪映全链路剪辑
 
-从本技能目录的上两级定位源码根。按 [README](../../README.md) 定位 `scripts/run.ps1` 和所选工作区，开工时确认素材、目标时长、受众、字幕和人工精调要求。用 `doctor` 检查能力。首次部署或剪映版本变化时先执行相应的原生探测与合成验收。
+从本技能目录的上两级定位源码根。按 [README](../../README.md) 定位 `scripts/run.ps1` 和所选工作区，开工时确认素材、目标时长、受众、字幕和人工精调要求。将项目目录创建在工作区 `private/jobs/<任务名>/`，以便源视频副本、缓存和处理中间文件都留在技能套件工作区。构建完成后只将有效交付复制到用户输入素材目录。默认不交付草稿交接 ZIP，用户提出迁移需求时才生成，并使用 [草稿导入](../jianying-draft-import/SKILL.md) 登记到剪映首页。用 `doctor` 检查能力。首次部署或剪映版本变化时先执行相应的原生探测与合成验收。
 
 1. 用 [素材准备](../jianying-media-prepare/SKILL.md) 核对素材并生成时码和采样帧。随后调用 [素材分析](../jianying-media-analysis/SKILL.md)，由套件通过 Agent Plan 理解视频和原声，再按输出的原片时间码、动作顺序与镜头证据编排剪辑。该步骤不依赖 harness 自身具备视觉能力。
 2. 编排镜头、旁白和字幕，必要时参考 [配音字幕](../jianying-voice-captions/SKILL.md) 和 [配乐混音](../jianying-music/SKILL.md)。按 [视觉素材](../jianying-visual-assets/SKILL.md) 核对实际画面来源。

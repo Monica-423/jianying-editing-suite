@@ -12,6 +12,7 @@
 | `$jianying-visual-assets` | 图页、封面和证据截图的来源清单与核验结果 |
 | `$jianying-draft-build` | 可编辑草稿、完整预览、精调交接单和草稿 ZIP |
 | `$jianying-draft-transfer` | 已有草稿封装、异路径恢复与可选登记 |
+| `$jianying-draft-import` | 校验草稿交接 ZIP，恢复并登记到剪映首页 |
 
 每个技能目录都可独立发现和调用。执行共用同一部署区的固定运行时。开发时以 [skills](skills) 中对应的 `SKILL.md` 为准。
 
@@ -72,10 +73,12 @@ python -B .\scripts\deploy.py --workspace $deploy status
 
 ## 运行与调试
 
-在同一次 PowerShell 会话中先选择要使用的源码与运行时。部署区的项目可放在 `private/`，素材与产物也可用用户明确指定的绝对路径。
+在同一次 PowerShell 会话中先选择要使用的源码与运行时。项目、缓存和中间文件放在所选工作区的 `private/jobs/<任务名>/`。`prepare` 会将用户素材复制到项目的 `sources/`，后续处理使用副本。构建完成后，编号导入包、预览和草稿工作副本会复制到首个输入素材所在目录的 `剪映交付/<任务名>/`。默认交付不包含草稿交接 ZIP，只有用户提出迁移或交接需求时才添加 `--handoff-zip`。
 
 ```powershell
 $workspace = 'D:\jianying-editing-suite'
+$jobName = 'sample-edit'
+$project = Join-Path $workspace "private/jobs/$jobName"
 $receipt = Get-Content -Raw (Join-Path $workspace 'deployment.json') | ConvertFrom-Json
 $source = Join-Path $workspace $receipt.source
 $run = Join-Path $source 'scripts/run.ps1'
@@ -84,12 +87,14 @@ $run = Join-Path $source 'scripts/run.ps1'
 调试开发版时将 `$workspace` 设为开发仓库目录，将 `$run` 设为 `Join-Path $workspace 'scripts/run.ps1'`，并在调用时传入 `-Workspace $workspace`。也可显式传入 `-RuntimeRoot` 指定已有的运行根。
 
 ```powershell
-& $run -Workspace $workspace -SuiteArgs @('prepare', $newProject, $video)
+& $run -Workspace $workspace -SuiteArgs @('prepare', (Join-Path $workspace "private/jobs/$jobName"), $video)
 & $run -Workspace $workspace -SuiteArgs @('build', $project)
 & $run -Workspace $workspace -SuiteArgs @(
     'restore', $zip, '--projects', $recoveryRoot, '--name', '样例草稿'
 )
 ```
+
+用户明确需要可迁移的草稿交接 ZIP 时，构建命令使用 `build $project --handoff-zip`。交接 ZIP 使用 `$jianying-draft-import` 的 `restore --register` 恢复并登记到剪映首页，不要直接解压。
 
 参考 [剪辑计划](examples/production-plan.json) 与 [视觉素材清单](examples/visual-assets.json)。建议为本机运行时配置 Agent Plan 密钥 `VOLC_AGENT_API_KEY`，并在 `.env` 中设置支持视频输入的 `VIDEO_MODEL`。未单独指定时，视频理解沿用 `VISION_MODEL`。整片技能通过套件的 `analyze` 入口先生成有原片时间码的画面动作分析与转写，再把结构化证据用于剪辑编排，不依赖 harness 自身支持视觉输入。模型不接受视频时，套件会改用本地提取的时间序列帧并继续通过 Agent Plan 视觉接口分析。线上配音、识别和素材分析按任务授权提交相关数据；运行 `env cloud-smoke` 会向已配置模型提交合成的语音、图片和运动视频样例。
 
