@@ -10,7 +10,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = "third-party/jianying-draft-collab/"
 SKILL = VENDOR + "skills/jianying-draft-collab/"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PUBLIC = {
     "README.md", "INSTALL_PROMPT.md", "AGENTS.md", "VERIFICATION.md", "LICENSE", "NOTICE",
     "THIRD_PARTY.md", ".gitattributes", ".gitignore", ".github/workflows/windows.yml", "scripts/run.ps1",

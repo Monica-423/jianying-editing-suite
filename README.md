@@ -1,102 +1,59 @@
 # 剪映剪辑技能套件
 
-在 Windows 11 x64 上准备剪辑素材、分析内容、制作旁白和配乐、审核视觉素材、构建可编辑剪映草稿，或在新路径恢复草稿。可单独调用专项技能，也可由整片技能统筹。
+面向 Windows 11 x64 的剪映专业版全链路编辑技能套件。可一站式完成素材准备、视频与原声理解、旁白字幕制作、原创配乐混音、视觉素材核验、编号素材包交付、可编辑剪映草稿构建、首页登记及跨路径草稿导入，也可按需单独调用任一专项技能。
 
-| 技能 | 交付 |
+[一句话接入](INSTALL_PROMPT.md) · [Agent 双轨指南](docs/AI_AGENT_GUIDE.md) · [仓库维护入口](AGENTS.md) · [架构说明](docs/ARCHITECTURE.md) · [开发指南](docs/DEVELOPMENT.md) · [开发记录](docs/DEVELOPMENT_LOG.md) · [验收记录](VERIFICATION.md)
+
+## 给 AI Agent 的一句话
+
+### 首次接入与自检
+
+将下面这句话直接发给任意支持 Agent Skills 的工具（如 Antigravity、Codex、Claude Code、Cursor、OpenCode、WorkBuddy）：
+
+> 请从 https://github.com/Monica-423/jianying-editing-suite 获取剪映剪辑技能套件，按仓库的 INSTALL_PROMPT.md 在 `$HOME\jianying-editing-suite` 完成部署、运行时检查与合成验收，并挂载到当前 Agent 的技能目录，完成后汇报可用能力和待配置项。
+
+完整执行步骤见 [安装与接入清单](INSTALL_PROMPT.md)。
+
+### 日常调用
+
+接入完成后，替换尖括号内容即可直接委派剪辑或草稿导入任务：
+
+> 使用 `jianying-editing-suite` 处理 `<素材文件夹>`，目标时长 `<时长>`，输出编号素材包与可编辑剪映草稿并登记到首页。
+
+> 使用 `jianying-draft-import` 将 `<Jianying-draft.zip>` 校验并导入剪映首页，命名为 `<草稿名>`。
+
+## 能力与技能索引
+
+所有技能目录均遵循 Agent Skills 规范，可按各宿主习惯通过自然语言指名、`/技能名` 或 `$技能名` 触发。9 个技能共用同一部署区的锁定运行时；本地开发调试时以 [skills](skills) 下的源码 `SKILL.md` 为准。
+
+| 技能名 | 交付物与用途 |
 | --- | --- |
-| `$jianying-editing-suite` | 从素材到编号素材包和剪映首页草稿的整片流程 |
-| `$jianying-media-prepare` | 素材哈希、帧时码、采样帧和解码结果 |
-| `$jianying-media-analysis` | Agent Plan 视频/时序帧理解、语音转写和剪辑证据 |
-| `$jianying-voice-captions` | 旁白 WAV、分段音轨和 SRT |
-| `$jianying-music` | BGM、旁白避让混音和响度回执 |
-| `$jianying-visual-assets` | 图页、封面和证据截图的来源清单与核验结果 |
-| `$jianying-draft-build` | 编号素材包、可编辑草稿和按需交接 ZIP |
-| `$jianying-draft-transfer` | 已有草稿封装、异路径恢复与可选登记 |
-| `$jianying-draft-import` | 校验草稿交接 ZIP，恢复并登记到剪映首页 |
+| `jianying-editing-suite` | 从原始素材到编号素材包与剪映首页草稿的整片统筹流程 |
+| `jianying-media-prepare` | 素材工作副本、SHA-256 哈希、帧时码、采样帧与解码检查结果 |
+| `jianying-media-analysis` | 基于 Agent Plan 的原片时间码画面动作分析、语音转写与剪辑证据 |
+| `jianying-voice-captions` | 旁白 WAV、分段音轨、对齐时间戳与 SRT 字幕 |
+| `jianying-music` | 原创或授权 BGM、旁白避让混音与响度回执 |
+| `jianying-visual-assets` | 图页、封面与证据截图的来源清单、哈希核验与覆盖检查 |
+| `jianying-draft-build` | 编号素材包、可编辑剪映草稿、首页登记及按需生成的交接 ZIP |
+| `jianying-draft-transfer` | 已有剪映草稿封装为便携 ZIP、异路径恢复与可选登记 |
+| `jianying-draft-import` | 校验草稿交接 ZIP、重连本地素材并登记到剪映首页 |
 
-每个技能目录都可独立发现和调用。执行共用同一部署区的固定运行时。开发时以 [skills](skills) 中对应的 `SKILL.md` 为准。
+## 按角色进入
 
-## 工作区
-
-| 目录 | 用途 |
-| --- | --- |
-| 开发仓库 | 保留 Git 历史和开发依赖。 |
-| 部署工作区 | `deployment.json` 指向 `releases/<commit>/`，独立 `.local/runtime/` 保存锁定 Python 和音乐环境，`private/` 保存剪辑项目及回执。 |
-
-## 分支与发布
-
-| 分支 | 用途 | 合并条件 |
+| 角色 | 起点文档 | 说明 |
 | --- | --- | --- |
-| `dev` | 日常开发和功能集成。 |
-| `test` | 候选版本集成与验收。`dev` 的改动经 CI 和 Windows 合成项目验收后合入。 |
-| `main` | 稳定部署版本。验收通过的 `test` 版本合入后，部署工作区从 `main` 暂存源码快照。 |
+| 终端用户 | [INSTALL_PROMPT.md](INSTALL_PROMPT.md) | 复制一句提示词完成安装、验收与日常剪辑调用 |
+| 使用型 Agent | [docs/AI_AGENT_GUIDE.md](docs/AI_AGENT_GUIDE.md#面向使用型-agent) | 任务路由、工作区定位、`run.ps1` 契约与状态回执说明 |
+| 维护型 Agent / 开发者 | [AGENTS.md](AGENTS.md) · [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 源码主权、测试矩阵、多端部署调试、上游清单同步与发布晋级 |
 
-```powershell
-python -B scripts/deploy.py --workspace $deploy stage --ref main
-```
+## 工作区与端到端流程
 
-正式版本使用 `vMAJOR.MINOR.PATCH` 标签，并附源码 ZIP 与 SHA-256。剪映版本相关限制和每次验收结果记录在 [验收记录](VERIFICATION.md)。
+套件将代码仓库与运行数据分离为两个独立目录：
 
-## 部署
-
-准备本机剪映专业版、PowerShell 7、Windows Python 3.11+ 和 Git。在开发仓库执行以下命令，`--ref` 可传入指定提交。持有锁定下载物时，可在 `setup.ps1` 命令末尾加上 `-Offline -ArchiveCache <目录>`。安装和运行脚本都支持用 `-App <剪映安装目录>` 选择自定义安装。
-
-```powershell
-$deploy = 'D:\jianying-editing-suite'
-$stage = python -B .\scripts\deploy.py --workspace $deploy stage --ref HEAD | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0) { throw '部署源码准备失败' }
-& (Join-Path $stage.source 'scripts/setup.ps1') -Workspace $deploy
-if ($LASTEXITCODE -ne 0) { throw '运行时安装失败' }
-$run = Join-Path $stage.source 'scripts/run.ps1'
-```
-
-首次部署或更换剪映版本时，执行如下检查。探测和验收使用两个新输出目录，记录保存在 `private/`。
-
-```powershell
-& $run -Workspace $deploy -SuiteArgs @('doctor')
-& $run -Workspace $deploy -Tool draft -SuiteArgs @(
-    'probe', '--required', 'read', 'create', '--output', (Join-Path $deploy 'private/native-check')
-)
-& $run -Workspace $deploy -SuiteArgs @('acceptance', (Join-Path $deploy 'private/acceptance'))
-```
-
-验收通过后挂载入口。默认挂载全部技能，可重复传 `--skill <技能名>` 仅挂载指定技能。升级到新提交时先暂存和验收对应快照，再用同一命令切换活动版本。此前挂载的技能在升级时一并更新。
-
-```powershell
-python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit
-python -B .\scripts\deploy.py --workspace $deploy status
-```
-
-入口写入用户目录下的 `.codex/skills/`、`.agents/skills/` 和已安装的 `.workbuddy/skills/`。重新扫描后，可用 `$` 加技能名调用。
-
-通过源码 ZIP 使用固定发行版本时，在解压根运行 `pwsh -NoProfile -File scripts/setup.ps1`，以解压根作为 `$workspace`，按同样的探测与验收命令执行。可直接读取其中任一 `skills/<技能名>/SKILL.md` 运行相应能力。
-
-## 运行与调试
-
-项目放在套件工作区的 `private/jobs/<任务名>/`。`prepare` 接收素材文件夹，或按指定顺序接收一组视频。它将素材复制到项目的 `sources/`，分析和构建读取这些副本。中间文件、预览和回执保存在工作区项目的 `engineering/` 和 `delivery/`。
-
-构建会将 `剪映导入包/` 和可编辑的 `剪映草稿/` 放回输入文件夹下的 `剪映交付/<任务名>/`，同时在剪映已退出时登记本机首页草稿。分散指定多个视频时，以第一个视频所在的文件夹作为回传位置，也可给 `prepare` 传入 `--input-directory <原始文件夹>`。
-
-```powershell
-$workspace = 'D:\jianying-editing-suite'
-$jobName = 'sample-edit'
-$project = Join-Path $workspace "private/jobs/$jobName"
-$receipt = Get-Content -Raw (Join-Path $workspace 'deployment.json') | ConvertFrom-Json
-$source = Join-Path $workspace $receipt.source
-$run = Join-Path $source 'scripts/run.ps1'
-```
-
-调试开发版时将 `$workspace` 设为开发仓库目录，将 `$run` 设为 `Join-Path $workspace 'scripts/run.ps1'`，并在调用时传入 `-Workspace $workspace`。也可显式传入 `-RuntimeRoot` 指定已有的运行根。
-
-```powershell
-& $run -Workspace $workspace -SuiteArgs @('prepare', $project, $inputFolder)
-& $run -Workspace $workspace -SuiteArgs @('build', $project)
-& $run -Workspace $workspace -SuiteArgs @(
-    'restore', $zip, '--projects', $recoveryRoot, '--name', '样例草稿'
-)
-```
-
-编号素材目录依次是 `001-音频/`、`002-视频/`、`003-图像/` 和 `004-字幕/`。第三组存放项目使用的静态图像，动画视频随视频镜头排序。用户明确需要可迁移的草稿交接 ZIP 时，用 `build $project --handoff-zip` 生成用户目录中的 `Jianying-draft.zip`。收到交接 ZIP 时，用 `$jianying-draft-import` 的 `import-draft` 入口登记到剪映首页。如果构建时剪映仍在运行，保存并退出后重跑构建即可继续登记。
+| 目录 | 职责 |
+| --- | --- |
+| 开发仓库 | 保存 Git 历史、源码、测试与文档。 |
+| 部署工作区（默认 `$HOME\jianying-editing-suite`） | `deployment.json` 指向 `releases/<commit>/` 固定源码快照；`.local/runtime/` 保存锁定 Python、FFmpeg 与音乐环境；`private/jobs/<任务名>/` 保存素材副本、中间缓存与回执。 |
 
 ```mermaid
 flowchart TD
@@ -110,20 +67,89 @@ flowchart TD
     Stage --> Package["原始输入目录/剪映交付/任务名/剪映导入包/"]
     Stage --> Draft["原始输入目录/剪映交付/任务名/剪映草稿/"]
     Stage --> Register["本机剪映草稿根/root_meta_info.json"]
-    Stage -- "用户请求交接" --> Zip["原始输入目录/剪映交付/任务名/Jianying-draft.zip"]
-    Zip --> Import["skills/jianying-draft-import/SKILL.md · import-draft"]
+    Stage -- "追加 --handoff-zip" --> Zip["原始输入目录/剪映交付/任务名/Jianying-draft.zip"]
+    Zip --> Import["jianying-draft-import · import-draft"]
     Import --> Register
 ```
 
-参考 [剪辑计划](examples/production-plan.json) 与 [视觉素材清单](examples/visual-assets.json)。建议为本机运行时配置 Agent Plan 密钥 `VOLC_AGENT_API_KEY`，并在 `.env` 中设置支持视频输入的 `VIDEO_MODEL`。未单独指定时，视频理解沿用 `VISION_MODEL`。整片技能通过套件的 `analyze` 入口先生成有原片时间码的画面动作分析与转写，再把结构化证据用于剪辑编排，不依赖 harness 自身支持视觉输入。模型不接受视频时，套件会改用本地提取的时间序列帧并继续通过 Agent Plan 视觉接口分析。线上配音、识别和素材分析按任务授权提交相关数据；运行 `env cloud-smoke` 会向已配置模型提交合成的语音、图片和运动视频样例。
+交付回传到原始素材目录下的 `剪映交付/<任务名>/`，包含可编辑的 `剪映草稿/` 与按数字前缀分组的 `剪映导入包/`（依次为 `001-音频/`、`002-视频/`、`003-图像/`、`004-字幕/`，其中动画视频随视频镜头排入 `002-视频/`）。需要跨设备交付时，在 `build` 命令追加 `--handoff-zip` 生成 `Jianying-draft.zip`，接收端通过 `jianying-draft-import` 一键恢复并登记到剪映首页。
 
-草稿迁移先在独立目录验证，用户要求登记且剪映已保存退出时再加 `--register`。剪映专业版 11.9.3.14945 在编辑器中保存后，草稿当前可能无法保真再封装。错误会指明受影响的文件，详细范围见 [验收记录](VERIFICATION.md)。
+## 部署与多端挂载
 
-工作流来自 [ClipSignal] 与 [剪映草稿协作]。许可和分发范围见 [第三方说明](THIRD_PARTY.md)。
+准备 Windows 11 x64、本机剪映专业版、PowerShell 7、Python 3.11+ 和 Git。在开发仓库根执行以下命令（`--ref` 可指定分支或提交哈希）：
 
-## 开发者资料
+```powershell
+$deploy = Join-Path $HOME 'jianying-editing-suite'
+$stage = python -B .\scripts\deploy.py --workspace $deploy stage --ref main | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw '部署源码准备失败' }
+& (Join-Path $stage.source 'scripts/setup.ps1') -Workspace $deploy
+if ($LASTEXITCODE -ne 0) { throw '运行时安装失败' }
+$run = Join-Path $stage.source 'scripts/run.ps1'
+```
 
-[开发指南](docs/DEVELOPMENT.md) 说明本地环境、命令入口、测试和分支晋级流程。[架构说明](docs/ARCHITECTURE.md) 描述套件各模块之间的数据与职责。[Agent 指南](docs/AI_AGENT_GUIDE.md) 为 AI 编码助手提供仓库地图和任务接续约定。[开发记录](docs/DEVELOPMENT_LOG.md) 汇总已发布版本、验收结果及已知限制。
+持有离线缓存包时，在 `setup.ps1` 后追加 `-Offline -ArchiveCache <目录>`。若剪映安装在自定义路径，安装与运行脚本均支持传入 `-App <剪映安装目录>`。
+
+首次部署或升级剪映版本时，使用新输出目录执行环境与合成验收：
+
+```powershell
+& $run -Workspace $deploy -SuiteArgs @('doctor')
+& $run -Workspace $deploy -Tool draft -SuiteArgs @(
+    'probe', '--required', 'read', 'create', '--output', (Join-Path $deploy 'private/native-check')
+)
+& $run -Workspace $deploy -SuiteArgs @('acceptance', (Join-Path $deploy 'private/acceptance'))
+```
+
+验收通过后挂载用户级技能入口并核对状态：
+
+```powershell
+python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit
+python -B .\scripts\deploy.py --workspace $deploy status
+```
+
+`activate` 默认挂载通用目录 `~/.agents/skills/`，并自动检测挂载本机已安装的客户端目录（`~/.codex/skills/`、`~/.claude/skills/`、`~/.cursor/skills/`、`~/.workbuddy/skills/`、`~/.gemini/config/skills/`），同时将已挂载客户端清单记录在 `deployment.json`。需要定向挂载时可重复传入 `--client <agents|codex|claude|cursor|workbuddy|antigravity>` 或 `--skill <技能名>`。
+
+通过 GitHub Release 源码 ZIP 部署时，解压后在解压根运行 `pwsh -NoProfile -File scripts/setup.ps1`，以解压根作为 `$workspace` 执行同等探测与验收，并直接读取解压目录中的 `skills/<技能名>/SKILL.md`。
+
+## 运行与调试
+
+常规调用通过部署区的 `deployment.json` 定位已激活源码根；开发调试时将 `$workspace` 与源码根均指向开发仓库，或额外传 `-RuntimeRoot` 复用已有运行时。
+
+```powershell
+$workspace = Join-Path $HOME 'jianying-editing-suite'
+$jobName = 'sample-edit'
+$project = Join-Path $workspace "private/jobs/$jobName"
+$receipt = Get-Content -Raw (Join-Path $workspace 'deployment.json') | ConvertFrom-Json
+$run = Join-Path $workspace "$($receipt.source)/scripts/run.ps1"
+
+& $run -Workspace $workspace -SuiteArgs @('prepare', $project, $inputFolder)
+& $run -Workspace $workspace -SuiteArgs @('analyze', $project)
+& $run -Workspace $workspace -SuiteArgs @('build', $project)
+```
+
+`prepare` 支持传入素材目录（按文件名排序读取视频）或显式视频路径序列，并通过 `--input-directory <目录>` 指定交付回传目录。剪辑编排示例见 [剪辑计划示例](examples/production-plan.json) 与 [视觉素材清单示例](examples/visual-assets.json)。
+
+在运行时 `.local/runtime/.env` 中配置 `VOLC_AGENT_API_KEY` 后即可使用视频理解、云端旁白合成与语音转写；可设置 `VIDEO_MODEL` 指定视频输入模型（未设时沿用 `VISION_MODEL`）。`analyze` 优先按原片时间码分段上传视频分析画面动作与镜头变化；当目标模型仅支持图像输入时，自动抽取带原片时间码的序列帧通过 Agent Plan 视觉接口完成分析，并将结构化证据写入 `engineering/analysis/analysis.json`。
+
+## 分支与发布
+
+| 分支 | 定位 | 合并条件 |
+| --- | --- | --- |
+| `dev` | 日常开发与功能集成 | 本地单测与发行包校验通过 |
+| `test` | 候选版本集成与回归 | 由 `dev` 经 PR 合入，Windows CI 通过 |
+| `main` | 稳定部署基线 | 由 `test` 经 PR 合入，Windows CI 通过 |
+
+正式版本在 `main` 上发布 `vMAJOR.MINOR.PATCH` 标签与 GitHub Release，附带源码 ZIP 与 `SHA256SUMS.txt` 校验文件。版本演进记录见 [开发记录](docs/DEVELOPMENT_LOG.md)。
+
+## 适用范围与已知限制
+
+- **运行平台**：面向 Windows 11 x64，剪映专业版与本地素材授权由使用者自行提供。
+- **云端调用**：视频理解、语音合成、语音识别及 `env cloud-smoke` 依赖运行时 `.env` 中的 Agent Plan 凭据；离线剪辑、原创乐谱渲染与草稿封装可在无密钥环境下运行。
+- **剪映首页登记**：写入本机 `root_meta_info.json` 需在剪映专业版保存并退出后执行；若构建时剪映处于运行状态，保存退出后重跑原 `build` 命令即可补齐登记。
+- **已保存草稿再封装限制**：在剪映专业版 11.9.3.14945 编辑器内手工保存后的草稿，再次封装为便携 ZIP 时可能改变字幕描边与布局。跨路径草稿迁移建议先在独立目录完成原生读回校验后再登记，详细实测范围见 [验收记录](VERIFICATION.md)。
+
+## 来源与许可
+
+本套件整合了 [ClipSignal] 的剪辑工作流与 [剪映草稿协作] 的锁定运行时，详细出处与许可范围见 [第三方说明](THIRD_PARTY.md)。
 
 [ClipSignal]: https://github.com/yuxuan6426/clipsignal
 [剪映草稿协作]: https://github.com/yuxuan6426/jianying-draft-collab

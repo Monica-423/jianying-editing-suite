@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -70,3 +71,50 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(len(moved["mounted_files"]), 6)
         self.assertTrue(all(self.workspace.as_posix() in Path(path).read_text(encoding="utf-8")
                             for path in moved["mounted_files"]))
+
+    def test_public_paths_includes_docs_and_stage_exports_docs(self):
+        self.assertIn("docs", deploy.PUBLIC_PATHS)
+        staged_workspace = self.workspace.with_name("staged-docs")
+        _, source = deploy.stage(staged_workspace, "HEAD")
+        for doc in ("AI_AGENT_GUIDE.md", "ARCHITECTURE.md", "DEVELOPMENT.md", "DEVELOPMENT_LOG.md"):
+            self.assertTrue((source / "docs" / doc).is_file(), f"Missing staged doc: {doc}")
+
+    def test_auto_detects_claude_cursor_and_antigravity_clients(self):
+        for rel in (".claude", ".cursor", ".gemini/config"):
+            (self.home / rel).mkdir(parents=True)
+        result = deploy.activate(self.workspace, self.home, self.first, [self.suite])
+        self.assertEqual(
+            result["clients"],
+            ["agents", "codex", "claude", "cursor", "workbuddy", "antigravity"],
+        )
+        self.assertEqual(len(result["mounted_files"]), 6)
+        self.assertTrue((self.home / ".claude/skills" / self.suite / "SKILL.md").is_file())
+        self.assertTrue((self.home / ".cursor/skills" / self.suite / "SKILL.md").is_file())
+        self.assertTrue((self.home / ".gemini/config/skills" / self.suite / "SKILL.md").is_file())
+
+    def test_explicit_client_selection_and_status_ignores_later_installed_client(self):
+        result = deploy.activate(
+            self.workspace, self.home, self.first, [self.suite], clients=["claude", "agents"]
+        )
+        self.assertEqual(result["clients"], ["agents", "claude"])
+        self.assertEqual(len(result["mounted_files"]), 2)
+        self.assertTrue((self.home / ".agents/skills" / self.suite / "SKILL.md").is_file())
+        self.assertTrue((self.home / ".claude/skills" / self.suite / "SKILL.md").is_file())
+        self.assertFalse((self.home / ".codex/skills").exists())
+        (self.home / ".cursor").mkdir()
+        checked = deploy.status(self.workspace, self.home)
+        self.assertEqual(checked["clients"], ["agents", "claude"])
+        self.assertEqual(len(checked["mounted_files"]), 2)
+        upgraded = deploy.activate(self.workspace, self.home, self.second, None)
+        self.assertEqual(upgraded["clients"], ["agents", "claude"])
+        self.assertEqual(len(upgraded["mounted_files"]), 4)
+
+    def test_status_remains_compatible_with_legacy_receipt_without_clients(self):
+        deploy.activate(self.workspace, self.home, self.first, [self.suite])
+        receipt_path = self.workspace / deploy.ACTIVE
+        legacy = json.loads(receipt_path.read_text(encoding="utf-8"))
+        legacy.pop("clients")
+        receipt_path.write_text(json.dumps(legacy, indent=2) + "\n", encoding="utf-8")
+        checked = deploy.status(self.workspace, self.home)
+        self.assertEqual(checked["clients"], ["agents", "codex", "workbuddy"])
+        self.assertEqual(len(checked["mounted_files"]), 3)
