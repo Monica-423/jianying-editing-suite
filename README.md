@@ -121,5 +121,9 @@ flowchart TD
 
 工作流来自 [ClipSignal] 与 [剪映草稿协作]。许可和分发范围见 [第三方说明](THIRD_PARTY.md)。
 
+## 开发者资料
+
+[开发指南](docs/DEVELOPMENT.md) 说明本地环境、命令入口、测试和分支晋级流程。[架构说明](docs/ARCHITECTURE.md) 描述套件各模块之间的数据与职责。[Agent 指南](docs/AI_AGENT_GUIDE.md) 为 AI 编码助手提供仓库地图和任务接续约定。[开发记录](docs/DEVELOPMENT_LOG.md) 汇总已发布版本、验收结果及已知限制。
+
 [ClipSignal]: https://github.com/yuxuan6426/clipsignal
 [剪映草稿协作]: https://github.com/yuxuan6426/jianying-draft-collab
