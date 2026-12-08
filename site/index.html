@@ -9,7 +9,7 @@
   <meta property="og:title" content="剪映剪辑技能套件 · AI-Native 剪映专业版全链路工作流">
   <meta property="og:description" content="把原始素材目录，直接变成剪映首页可编辑草稿。支持 9 项模块化技能、6 大 AI Agent 客户端与便携草稿交接。">
   <meta property="og:url" content="https://monica-423.github.io/jianying-editing-suite/">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F172A'/%3E%3Crect x='6' y='8' width='12' height='4' rx='1' fill='%23FFFFFF'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%230E7490'/%3E%3Crect x='11' y='20' width='15' height='4' rx='1' fill='%23CBD5E1'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Crect x='6' y='8' width='11' height='3.5' fill='%23FFFFFF'/%3E%3Crect x='6' y='14.25' width='20' height='3.5' fill='%23FFFFFF'/%3E%3Crect x='12' y='20.5' width='14' height='3.5' fill='%23A1A1AA'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./app.js"></script>
 </head>
@@ -20,10 +20,10 @@
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="剪映剪辑技能套件首页">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-            <rect x="2.5" y="4" width="11" height="3.5" rx="1" fill="currentColor"></rect>
-            <rect x="2.5" y="10.25" width="19" height="3.5" rx="1" fill="#0E7490"></rect>
-            <rect x="7.5" y="16.5" width="14" height="3.5" rx="1" fill="currentColor" opacity="0.45"></rect>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <rect x="2" y="4" width="10" height="3" fill="currentColor"></rect>
+            <rect x="2" y="10.5" width="20" height="3" fill="currentColor"></rect>
+            <rect x="9" y="17" width="13" height="3" fill="currentColor" opacity="0.4"></rect>
           </svg>
         </span>
         <span class="brand-name">剪映剪辑技能套件</span>
@@ -39,7 +39,7 @@
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-ghost btn-sm" href="https://github.com/Monica-423/jianying-editing-suite" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-ext" href="https://github.com/Monica-423/jianying-editing-suite" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-primary btn-sm" href="#prompt-hub">一句话接入</a>
       </div>
     </div>
@@ -50,10 +50,10 @@
     <section id="top" class="section hero-section" aria-labelledby="hero-title">
       <div class="shell hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">WINDOWS 11 X64 · AGENT SKILLS · OPEN WORKFLOW</p>
-          <h1 id="hero-title">把原始素材目录，直接变成剪映首页可编辑草稿。</h1>
+          <p class="eyebrow">Windows 11 x64 · Agent Skills · v0.1.1</p>
+          <h1 id="hero-title">把原始素材目录，<br>直接变成剪映首页可编辑草稿。</h1>
           <p class="hero-lead">
-            发一句话给你的 AI Agent，自动完成素材哈希核验、原片时间码画面与语音理解、旁白对齐、原创避让配乐和四轨时间线构建。成品按数字分组回传原目录，并登记到剪映专业版首页，保留完整的二次精调空间。
+            给任意 AI Agent 发一句话，自动完成素材哈希核验、原片时间码画面与原声理解、旁白对齐、原创避让配乐和四轨时间线装配；成品按数字分组回传原目录并登记到剪映专业版首页。
           </p>
 
           <div class="hero-cta">
@@ -61,45 +61,42 @@
               下载 v0.1.1 源码包
             </a>
             <a class="btn btn-secondary" href="https://github.com/Monica-423/jianying-editing-suite/blob/main/INSTALL_PROMPT.md" target="_blank" rel="noopener">
-              阅读安装与验收清单
+              安装与验收清单
             </a>
           </div>
 
           <dl class="kpi-strip" aria-label="核心规格指标">
             <div class="kpi-cell">
               <dt>模块化技能</dt>
-              <dd><strong>9</strong><span>可整片统筹或单点调用</span></dd>
+              <dd><strong>09</strong><span>整片统筹或单点调用</span></dd>
             </div>
             <div class="kpi-cell">
-              <dt>多端客户端</dt>
-              <dd><strong>6</strong><span>通用标准 + 主流宿主自动挂载</span></dd>
+              <dt>Agent 客户端</dt>
+              <dd><strong>06</strong><span>通用标准与主流宿主自动挂载</span></dd>
             </div>
             <div class="kpi-cell">
               <dt>校验基线</dt>
-              <dd><strong>161</strong><span>受管发行文件与双清单哈希锁定</span></dd>
+              <dd><strong>161</strong><span>受管文件与双清单哈希锁定</span></dd>
             </div>
           </dl>
         </div>
 
-        <!-- Interactive #1: One-Sentence Prompt Switcher -->
+        <!-- Interactive #1: Pure Monochrome Prompt Launcher -->
         <aside id="prompt-hub" class="prompt-card" aria-labelledby="prompt-hub-title">
           <div class="card-bar">
-            <div>
-              <span class="mono-label">PROMPT LAUNCHER</span>
-              <h2 id="prompt-hub-title" class="card-title">给 AI Agent 的一句话</h2>
-            </div>
-            <span class="status-dot"><i aria-hidden="true"></i>即复制即用</span>
+            <h2 id="prompt-hub-title" class="card-title">给 AI Agent 的一句话</h2>
+            <span class="mono-tag">复制即用</span>
           </div>
 
           <div class="tab-row" role="tablist" aria-label="选择任务场景">
-            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-scenario="install">首次安装接入</button>
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-scenario="install">首次安装</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="full-edit">整片剪辑</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="import-zip">导入草稿 ZIP</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="audio-pack">配音与配乐</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="import-zip">导入 ZIP</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="audio-pack">配音配乐</button>
           </div>
 
           <div class="client-bar" aria-label="选择 AI 客户端">
-            <span class="client-bar-label">目标客户端</span>
+            <span class="client-bar-label">客户端</span>
             <div class="pill-group" role="group" aria-label="客户端切换">
               <button type="button" class="client-pill is-active" data-client="all" aria-pressed="true">通用全端</button>
               <button type="button" class="client-pill" data-client="antigravity" aria-pressed="false">Antigravity</button>
@@ -115,8 +112,8 @@
             <div class="prompt-actions">
               <span id="prompt-meta" class="prompt-meta"></span>
               <button type="button" id="copy-prompt-btn" class="btn btn-primary btn-sm">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                  <rect x="5" y="5" width="8.5" height="8.5" rx="1.2"></rect>
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <rect x="5" y="5" width="8.5" height="8.5" rx="1"></rect>
                   <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"></path>
                 </svg>
                 <span class="btn-label">复制提示词</span>
@@ -127,8 +124,8 @@
 
           <details class="cli-drawer">
             <summary>
-              <span>手动执行：查看 4 步 PowerShell 部署命令</span>
-              <span class="mono-tag">scripts/deploy.py</span>
+              <span>终端手动执行：4 步 PowerShell 部署命令</span>
+              <span class="mono-tag">deploy.py</span>
             </summary>
             <div class="cli-drawer-body">
               <pre id="deploy-cmd-code"><code>$deploy = Join-Path $HOME 'jianying-editing-suite'
@@ -136,8 +133,8 @@ $stage = python -B .\scripts\deploy.py --workspace $deploy stage --ref main | Co
 &amp; (Join-Path $stage.source 'scripts/setup.ps1') -Workspace $deploy
 python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code></pre>
               <div class="cli-drawer-foot">
-                <span>默认部署至 <code>$HOME\jianying-editing-suite</code>，支持 <code>-Offline</code> 与 <code>-App</code></span>
-                <button type="button" id="copy-cmd-btn" class="btn btn-ghost btn-xs">复制命令</button>
+                <span>默认工作区 <code>$HOME\jianying-editing-suite</code>，支持 <code>-Offline</code> 与 <code>-App</code></span>
+                <button type="button" id="copy-cmd-btn" class="btn btn-secondary btn-xs">复制命令</button>
               </div>
             </div>
           </details>
@@ -149,7 +146,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
     <section id="workflow" class="section border-top" aria-labelledby="pillars-title">
       <div class="shell">
         <div class="section-head">
-          <span class="mono-label">01 / DESIGN MECHANICS</span>
+          <span class="mono-label">01 / MECHANICS</span>
           <h2 id="pillars-title">面向真实剪辑协作的三项底层机制</h2>
           <p class="section-desc">从源素材保护、内容理解到可编辑交付，每一步均生成可核对的结构化回执，支持中断续跑与二次精调。</p>
         </div>
@@ -159,27 +156,27 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
             <span class="pillar-index">01</span>
             <h3>源素材只读隔离与原目录回传</h3>
             <p>
-              <code>prepare</code> 将源视频复制到独立工作区 <code>private/jobs/&lt;任务名&gt;/sources/</code> 并计算 SHA-256 哈希完成解码校验。分析、渲染与预览缓存全部留在工作区，成品则按原路径自动回传至 <code>剪映交付/&lt;任务名&gt;/</code>。
+              <code>prepare</code> 将源视频复制到工作区 <code>private/jobs/&lt;任务名&gt;/sources/</code> 并核对 SHA-256 哈希与完整解码；中间产物留在工作区，成品回传原素材目录下的 <code>剪映交付/&lt;任务名&gt;/</code>。
             </p>
-            <div class="pillar-foot">产物：<code>sources.json</code> · <code>state.json</code></div>
+            <div class="pillar-foot">sources.json · state.json</div>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-index">02</span>
             <h3>原片时间码画面与语音双理解</h3>
             <p>
-              <code>analyze</code> 按 30 秒原片时间窗优先提交视频片段分析场景、动作与镜头运动；当接口仅支持图像时自动抽取带原片时间码的序列帧完成视觉分析，并同步执行 30 秒分片语音转写，落盘为可溯源的剪辑证据。
+              <code>analyze</code> 按 30 秒原片时间窗优先提交视频片段分析场景、动作与镜头运动；模型仅支持图像时自动转为带原片时间码的序列帧视觉分析，并同步输出词级语音转写。
             </p>
-            <div class="pillar-foot">产物：<code>engineering/analysis/analysis.json</code></div>
+            <div class="pillar-foot">engineering/analysis/analysis.json</div>
           </article>
 
           <article class="pillar-card">
             <span class="pillar-index">03</span>
             <h3>四轨可编辑草稿与便携交接包</h3>
             <p>
-              <code>build</code> 交付带数字前缀的 <code>剪映导入包/</code> 与已重连本地素材的 <code>剪映草稿/</code>，在剪映退出时自动登记首页索引。跨设备协作时追加 <code>--handoff-zip</code> 输出含哈希清单的 <code>Jianying-draft.zip</code>，接收端一键导入。
+              <code>build</code> 交付数字前缀排序的 <code>剪映导入包/</code> 与已重连本地素材的 <code>剪映草稿/</code>，在剪映退出时自动登记首页；追加 <code>--handoff-zip</code> 按需生成 <code>Jianying-draft.zip</code>。
             </p>
-            <div class="pillar-foot">产物：<code>剪映导入包/</code> · <code>剪映草稿/</code> · <code>Jianying-draft.zip</code></div>
+            <div class="pillar-foot">剪映导入包 · 剪映草稿 · Jianying-draft.zip</div>
           </article>
         </div>
       </div>
@@ -190,15 +187,15 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
       <div class="shell">
         <div class="section-head split-head">
           <div>
-            <span class="mono-label">02 / INTERACTIVE DELIVERABLE PREVIEW</span>
-            <h2 id="workbench-title">看清每一步输入与剪映交付结构</h2>
-            <p class="section-desc">切换工程阶段查看数据流转；在交付阶段点击左侧目录或右侧轨道，检视对应产物与精调契约。</p>
+            <span class="mono-label">02 / DELIVERABLE PREVIEW</span>
+            <h2 id="workbench-title">输入、分析与剪映交付结构</h2>
+            <p class="section-desc">切换工程阶段查看数据流转；在交付阶段点击左侧目录或右侧轨道检视对应产物与精调说明。</p>
           </div>
 
           <div class="stage-tabs" role="tablist" aria-label="工程阶段切换">
-            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="input">01 · 输入素材</button>
-            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="analyze">02 · 分析与计划</button>
-            <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-stage="delivery">03 · 剪映交付</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="input">01 输入</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="analyze">02 分析</button>
+            <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-stage="delivery">03 交付</button>
           </div>
         </div>
 
@@ -208,8 +205,8 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
             <div class="stage-two-col">
               <div class="panel-box">
                 <div class="panel-box-head">
-                  <span class="mono-label">USER INPUT FOLDER</span>
-                  <code>D:\素材\新品发布\</code>
+                  <span class="mono-label">原始素材目录</span>
+                  <span class="mono-tag">D:\素材\新品发布\</span>
                 </div>
                 <ul class="artifact-list">
                   <li>
@@ -225,13 +222,13 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
                     <div><strong>03_细节收尾.mp4</strong><span>30 fps · 1920×1080 · 00:07.30</span></div>
                   </li>
                 </ul>
-                <p class="panel-note">传入目录时按文件名自然排序读取；需要自定义镜头顺序时可依次传入视频路径，并通过 <code>--input-directory</code> 指定回传根目录。</p>
+                <p class="panel-note">传入目录时按文件名自然排序读取；需要自定义镜头顺序时依次传入视频路径，并可用 <code>--input-directory</code> 指定交付根目录。</p>
               </div>
 
               <div class="panel-box">
                 <div class="panel-box-head">
-                  <span class="mono-label">WORKSPACE ISOLATION · PREPARE OUTPUT</span>
-                  <code>private/jobs/product-launch/</code>
+                  <span class="mono-label">工作区副本回执</span>
+                  <span class="mono-tag">private/jobs/product-launch/</span>
                 </div>
                 <pre class="code-preview"><code>{
   "id": "S001",
@@ -241,9 +238,9 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
   "sha256": "8c4e...a91f"
 }</code></pre>
                 <div class="mini-checks">
-                  <span>✓ 完整视频解码检查</span>
-                  <span>✓ 工作副本 SHA-256 锁定</span>
-                  <span>✓ 关键采样帧与时码索引</span>
+                  <span>完整视频解码</span>
+                  <span>SHA-256 哈希锁定</span>
+                  <span>采样帧与时码索引</span>
                 </div>
               </div>
             </div>
@@ -254,8 +251,8 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
             <div class="stage-two-col">
               <div class="panel-box">
                 <div class="panel-box-head">
-                  <span class="mono-label">ANALYSIS EVIDENCE · AGENT PLAN</span>
-                  <code>engineering/analysis/analysis.json</code>
+                  <span class="mono-label">结构化分析证据</span>
+                  <span class="mono-tag">engineering/analysis/analysis.json</span>
                 </div>
                 <pre class="code-preview"><code>{
   "S001": {
@@ -275,13 +272,13 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
     "transcripts": [{ "offset_seconds": 0, "words": ["..."] }]
   }
 }</code></pre>
-                <p class="panel-note">模型支持视频时采用 <code>agent_plan_video</code>；仅支持图像时自动转为带原片时间码的 <code>agent_plan_timed_frames</code>，已完成窗口结果完整保留。</p>
+                <p class="panel-note">支持视频输入时以 <code>agent_plan_video</code> 理解；仅支持图像时自动转为带原片时间码的 <code>agent_plan_timed_frames</code>。</p>
               </div>
 
               <div class="panel-box">
                 <div class="panel-box-head">
-                  <span class="mono-label">EDIT BLUEPRINT · FRAME ACCURATE</span>
-                  <code>production-plan.json</code>
+                  <span class="mono-label">帧精确剪辑计划</span>
+                  <span class="mono-tag">production-plan.json</span>
                 </div>
                 <pre class="code-preview"><code>{
   "version": 1,
@@ -297,9 +294,9 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
   "caption_reviewed": true
 }</code></pre>
                 <div class="mini-checks">
-                  <span>✓ 帧率与时长硬校验</span>
-                  <span>✓ 超时隙配音自动汇总</span>
-                  <span>✓ 缺失输入状态码续跑</span>
+                  <span>帧率时长校验</span>
+                  <span>超时隙配音汇总</span>
+                  <span>状态码断点续跑</span>
                 </div>
               </div>
             </div>
@@ -311,8 +308,8 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
               <!-- Left: File Tree -->
               <div class="tree-pane">
                 <div class="panel-box-head">
-                  <span class="mono-label">DELIVERY PACKAGE</span>
-                  <code>原始素材目录/剪映交付/样例项目/</code>
+                  <span class="mono-label">交付目录</span>
+                  <span class="mono-tag">剪映交付/样例项目/</span>
                 </div>
                 <div class="tree-list" role="listbox" aria-label="交付目录浏览">
                   <button type="button" class="tree-item" data-inspect="audio" aria-selected="false">
@@ -328,7 +325,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
                   <button type="button" class="tree-item" data-inspect="image" aria-selected="false">
                     <span class="tree-prefix">003</span>
                     <span class="tree-name">剪映导入包 / 003-图像/</span>
-                    <span class="tree-meta">静态图页、封面与截图</span>
+                    <span class="tree-meta">静图、封面与证据截图</span>
                   </button>
                   <button type="button" class="tree-item" data-inspect="subtitle" aria-selected="false">
                     <span class="tree-prefix">004</span>
@@ -348,10 +345,10 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
                 </div>
               </div>
 
-              <!-- Right: 4-Track Timeline -->
+              <!-- Right: 4-Track Monochrome Timeline -->
               <div class="timeline-pane">
                 <div class="panel-box-head">
-                  <span class="mono-label">EDITABLE 4-TRACK TIMELINE · 30 FPS · 1920×1080</span>
+                  <span class="mono-label">四轨可编辑时间线 · 30 FPS · 1920×1080</span>
                   <span class="timeline-badge">剪映首页已登记</span>
                 </div>
 
@@ -423,7 +420,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
               </div>
               <div class="inspector-cell">
                 <span class="mono-label">剪映内二次精调</span>
-                <p id="inspect-tip">打开草稿后可直接微调入出点、转场或替换单镜头，不影响其余音轨和字幕对齐。</p>
+                <p id="inspect-tip">打开草稿后可直接微调入出点、转场或替换单镜头，其余音轨与字幕保持原有对齐。</p>
               </div>
             </div>
           </div>
@@ -436,9 +433,9 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
       <div class="shell">
         <div class="section-head split-head">
           <div>
-            <span class="mono-label">03 / MODULAR AGENT SKILLS</span>
-            <h2 id="skills-title">9 项独立技能：可整片统筹，也可按需单点调用</h2>
-            <p class="section-desc">全部技能遵循开放 Agent Skills 规范并共用同一锁定运行时，按当前制作需求筛选定位。</p>
+            <span class="mono-label">03 / MODULAR SKILLS</span>
+            <h2 id="skills-title">9 项独立技能：可整片统筹，也可单点切入</h2>
+            <p class="section-desc">全部技能遵循开放 Agent Skills 规范并共用同一锁定运行时，按当前制作需求筛选。</p>
           </div>
           <div class="filter-bar" role="group" aria-label="按使用场景筛选技能">
             <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">全部 <span>9</span></button>
@@ -458,50 +455,50 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
       <div class="shell eco-grid">
         <div class="eco-col">
           <span class="mono-label">04 / MULTI-CLIENT DEPLOYMENT</span>
-          <h2 id="ecosystem-title">一次部署，自动适配 6 大 AI Agent 客户端</h2>
+          <h2 id="ecosystem-title">一次部署，自动适配 6 大客户端</h2>
           <p class="section-desc">
-            <code>scripts/deploy.py</code> 从指定 Git 提交导出只读快照至 <code>releases/&lt;commit&gt;/</code>，自动写入通用与已安装宿主的转发入口，并将客户端列表持久化到 <code>deployment.json</code>。
+            <code>scripts/deploy.py</code> 从指定 Git 提交导出只读快照至 <code>releases/&lt;commit&gt;/</code>，自动写入通用与已安装宿主的转发入口，并将客户端清单持久化到 <code>deployment.json</code>。
           </p>
 
           <div class="table-scroll">
             <table class="spec-table">
               <thead>
                 <tr>
-                  <th>客户端标识</th>
+                  <th>客户端</th>
                   <th>用户级挂载目录</th>
-                  <th>挂载方式</th>
+                  <th>方式</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><code>agents</code></td>
                   <td><code>~/.agents/skills/</code></td>
-                  <td>默认始终挂载（通用标准）</td>
+                  <td>默认始终挂载</td>
                 </tr>
                 <tr>
                   <td><code>antigravity</code></td>
                   <td><code>~/.gemini/config/skills/</code></td>
-                  <td>自动检测 / <code>--client antigravity</code></td>
+                  <td>自动 / <code>--client antigravity</code></td>
                 </tr>
                 <tr>
                   <td><code>codex</code></td>
                   <td><code>~/.codex/skills/</code></td>
-                  <td>自动检测 / <code>--client codex</code></td>
+                  <td>自动 / <code>--client codex</code></td>
                 </tr>
                 <tr>
                   <td><code>claude</code></td>
                   <td><code>~/.claude/skills/</code></td>
-                  <td>自动检测 / <code>--client claude</code></td>
+                  <td>自动 / <code>--client claude</code></td>
                 </tr>
                 <tr>
                   <td><code>cursor</code></td>
                   <td><code>~/.cursor/skills/</code></td>
-                  <td>自动检测 / <code>--client cursor</code></td>
+                  <td>自动 / <code>--client cursor</code></td>
                 </tr>
                 <tr>
                   <td><code>workbuddy</code></td>
                   <td><code>~/.workbuddy/skills/</code></td>
-                  <td>自动检测 / <code>--client workbuddy</code></td>
+                  <td>自动 / <code>--client workbuddy</code></td>
                 </tr>
               </tbody>
             </table>
@@ -509,7 +506,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
         </div>
 
         <div class="eco-col">
-          <span class="mono-label">05 / DUAL-TRACK DOCUMENTATION</span>
+          <span class="mono-label">05 / DUAL-TRACK DOCS</span>
           <h2>使用型与维护型双轨文档入口</h2>
           <p class="section-desc">
             面向执行剪辑任务的 Agent 与接手二次开发的维护者分别提供直达文档，全部统一为简体中文且与源码契约同步。
@@ -522,13 +519,13 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
                 <li>
                   <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/INSTALL_PROMPT.md" target="_blank" rel="noopener">
                     <strong>INSTALL_PROMPT.md</strong>
-                    <span>一句提示词卡片 + Git / 源码 ZIP 确定性部署验收清单</span>
+                    <span>一句提示词卡片与 Git / 源码 ZIP 确定性部署清单</span>
                   </a>
                 </li>
                 <li>
                   <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/docs/AI_AGENT_GUIDE.md#%E9%9D%A2%E5%90%91%E4%BD%BF%E7%94%A8%E5%9E%8B-agent" target="_blank" rel="noopener">
                     <strong>docs/AI_AGENT_GUIDE.md · 使用篇</strong>
-                    <span>任务路由表、工作区定位、<code>run.ps1</code> 入口与状态回执</span>
+                    <span>任务路由表、工作区定位、run.ps1 入口与状态回执</span>
                   </a>
                 </li>
                 <li>
@@ -546,7 +543,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
                 <li>
                   <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/AGENTS.md" target="_blank" rel="noopener">
                     <strong>AGENTS.md</strong>
-                    <span>45 行仓库根部维护路由：源码主权、校验命令与清单双同步</span>
+                    <span>46 行仓库根部维护路由：源码主权、校验命令与清单双同步</span>
                   </a>
                 </li>
                 <li>
@@ -580,7 +577,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
           <div class="release-card">
             <div class="release-top">
               <div>
-                <span class="version-pill">LATEST RELEASE · v0.1.1</span>
+                <span class="version-pill">LATEST · v0.1.1</span>
                 <h3>剪映剪辑技能套件 v0.1.1</h3>
               </div>
               <span class="mono-tag">2026-12-08</span>
@@ -593,7 +590,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
             <div class="checksum-box">
               <div class="checksum-head">
                 <span class="mono-label">SHA-256 · jianying-editing-suite-v0.1.1-source.zip</span>
-                <button type="button" id="copy-sha-btn" class="btn btn-ghost btn-xs">复制摘要</button>
+                <button type="button" id="copy-sha-btn" class="btn btn-secondary btn-xs">复制摘要</button>
               </div>
               <code id="sha-value" class="sha-code">0984bd87fb5c1701dadc33e5c1e84f4f43549645817f0efc4ddf5eb553f0fa38</code>
             </div>
@@ -616,7 +613,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
             <ul class="verify-list">
               <li>
                 <strong>自动化回归</strong>
-                <span>顶层单元测试与隔离运行时 92 项测试覆盖草稿交接、视频直传/时序帧回退与多端部署。</span>
+                <span>顶层单元测试与隔离运行时 92 项测试覆盖草稿交接、视频直传/时序帧回退、多端部署与静态站点校验。</span>
               </li>
               <li>
                 <strong>Windows CI</strong>
@@ -624,14 +621,14 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
               </li>
               <li>
                 <strong>剪映原生基线</strong>
-                <span>在剪映专业版 11.9.3.14945 完成 12 秒合成项目创建、原生读回、首页编辑保存及 1080p MP4 导出解码（详见 <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/VERIFICATION.md" target="_blank" rel="noopener">VERIFICATION.md</a>）。</span>
+                <span>在剪映专业版 11.9.3.14945 完成 12 秒合成项目创建、原生读回、首页编辑保存及 1080p MP4 导出解码（见 <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/VERIFICATION.md" target="_blank" rel="noopener">VERIFICATION.md</a>）。</span>
               </li>
             </ul>
 
             <div class="scope-box">
               <h4>适用范围与运行条件</h4>
               <ul>
-                <li><strong>宿主环境</strong>：Windows 11 x64，需本机安装剪映专业版、PowerShell 7、Python 3.11+（Git 路径需 Git）。</li>
+                <li><strong>宿主环境</strong>：Windows 11 x64，本机安装剪映专业版、PowerShell 7、Python 3.11+（Git 路径需 Git）。</li>
                 <li><strong>离线与云端分工</strong>：素材准备、原创乐谱配乐、离线剪辑与草稿封装支持无密钥运行；视频理解、云端旁白与转写需在 <code>.local/runtime/.env</code> 配置 <code>VOLC_AGENT_API_KEY</code>。</li>
                 <li><strong>首页登记条件</strong>：写入 <code>root_meta_info.json</code> 需在剪映专业版保存并退出后执行。</li>
                 <li><strong>已知平台限制</strong>：剪映专业版 11.9.3.14945 编辑器内手工保存后的草稿再次封装为便携 ZIP 时可能改变字幕描边与布局；现有实测覆盖本机异路径恢复。</li>
@@ -653,7 +650,7 @@ python -B .\scripts\deploy.py --workspace $deploy activate $stage.commit</code><
         <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/README.md" target="_blank" rel="noopener">README</a>
         <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener">第三方说明</a>
         <a href="https://github.com/Monica-423/jianying-editing-suite/blob/main/docs/DEVELOPMENT_LOG.md" target="_blank" rel="noopener">开发记录</a>
-        <a href="https://github.com/Monica-423/jianying-editing-suite" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/Monica-423/jianying-editing-suite" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
