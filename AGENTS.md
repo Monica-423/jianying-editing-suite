@@ -10,6 +10,7 @@
 | `skills/*/SKILL.md` | 9 个面向 Agent 的可独立调用技能定义，命令与交付契约须与 `src/` 一致 |
 | `scripts/` | 运行入口（`run.ps1`）、运行时安装（`setup.ps1`）、多端快照部署（`deploy.py`）与发行打包（`release.py`） |
 | `docs/` | 面向使用/维护 Agent 与开发者的中文文档体系 |
+| `site/` | 零依赖静态产品发布页（经 `.github/workflows/pages.yml` 发布至 GitHub Pages，受 `tests/test_site.py` 校验） |
 | `third-party/jianying-draft-collab/` | 哈希锁定的上游剪映运行时快照，受 `runtime-manifest.json` 与 `skill-manifest.json` 校验 |
 
 ## 高频校验命令

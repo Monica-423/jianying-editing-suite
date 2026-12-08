@@ -54,7 +54,8 @@ flowchart LR
 | `scripts/release.py` | 公开文件集校验、上游清单 SHA-256 核对、源码 ZIP 与 `SHA256SUMS.txt` 构建 |
 | `skills/*/SKILL.md` | 9 个面向 Agent 的渐进披露工作流定义 |
 | `docs/` | Agent 双轨指南、架构说明、开发指南与开发记录 |
-| `tests/` | 草稿交接（`test_handoff.py`）、视频分析（`test_analysis.py`）与多端部署（`test_deploy.py`）回归测试 |
+| `site/`、`.github/workflows/pages.yml` | GitHub Pages 静态产品发布页（一句话接入器、交付工作台预览、9 技能路由器）与自动发布流 |
+| `tests/` | 草稿交接（`test_handoff.py`）、视频分析（`test_analysis.py`）、多端部署（`test_deploy.py`）与站点校验（`test_site.py`）回归测试 |
 | `examples/` | 合成剪辑计划与视觉素材清单示例 |
 | `third-party/.../scripts/video.py` | 上游素材准备、计划校验、预览合成、导入包与草稿构建 |
 | `third-party/.../scripts/pipeline.py` | 运行时配置加载、TTS/ASR 调度与字幕对齐 |
