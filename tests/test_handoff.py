@@ -9,7 +9,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import portable
-from suite import restore
+from suite import prepare_inputs, publish_delivery, restore
 
 
 class HandoffTest(unittest.TestCase):
@@ -161,6 +161,43 @@ class HandoffTest(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "state.json"):
             record_registration(self.root / "missing-project", self.zip, {"draft": str(self.draft)})
+
+    def test_publish_relinks_draft_and_adds_zip_only_on_request(self):
+        portable.pack(self.draft, self.zip, json.loads)
+        suite = self.root / "workspace"
+        package = suite / "剪映导入包"
+        audio = package / "001-音频"
+        audio.mkdir(parents=True)
+        (audio / "001-旁白.wav").write_bytes(b"audio")
+        (package / "timeline.json").write_bytes(portable.dump({"sources": [{
+            "id": "S001", "path": str(self.media), "original_path": str(self.media),
+            "input_directory": str(self.root), "sha256": portable.sha(self.media),
+        }]}))
+        (suite / "完整预览.mp4").touch()
+        destination = self.root / "素材" / "剪映交付" / "任务"
+        state = {"import_package": str(package)}
+        delivered = publish_delivery(state, self.zip, destination, False)
+        self.assertEqual({path.name for path in destination.iterdir()}, {"剪映导入包", "剪映草稿"})
+        timeline = portable.read(Path(delivered["draft"]) / "draft_content.json")
+        asset = Path(timeline["materials"]["videos"][0]["path"])
+        self.assertEqual(asset.parent, Path(delivered["draft"]) / "media")
+        self.media.unlink()
+        self.assertEqual(asset.read_bytes(), b"synthetic-media")
+        self.assertNotIn("path", portable.read(Path(delivered["import_package"]) / "timeline.json")["sources"][0])
+        with_zip = publish_delivery(state, self.zip, destination, True)
+        self.assertEqual(portable.sha(Path(with_zip["bundle"])), portable.sha(self.zip))
+        self.assertNotIn("bundle", publish_delivery(state, self.zip, destination, False))
+        self.assertTrue(Path(with_zip["bundle"]).is_file())
+
+    def test_prepare_input_folder_orders_video_and_preserves_delivery_origin(self):
+        folder = self.root / "素材"
+        folder.mkdir()
+        for name in ("z.MOV", "A.mp4", "notes.txt"):
+            (folder / name).touch()
+        sources, destination = prepare_inputs([folder], None)
+        self.assertEqual([path.name for path in sources], ["A.mp4", "z.MOV"])
+        self.assertEqual(destination, folder)
+        self.assertEqual(prepare_inputs([self.media], folder), ([self.media], folder))
 
 
 if __name__ == "__main__":

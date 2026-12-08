@@ -84,8 +84,8 @@
       "bytes": 2352
     },
     "assets/runtime/runtime-manifest.json": {
-      "sha256": "027add412be5d0934a7a454cf4925e9fc73583933ec76f9fe41f9e461a95e5d8",
-      "bytes": 27910
+      "sha256": "c2ac42d0638a3e99282d5000f74136bfd224b7b48bd385d31c8082a10e7f7206",
+      "bytes": 27987
     },
     "assets/runtime/scripts/build_import_package.py": {
       "sha256": "638643e5cb20b5cf21b05426e354b0ceb0b035e6151d1e7cdbb1049e8166d93a",
@@ -408,8 +408,8 @@
       "bytes": 833
     },
     "assets/runtime/scripts/video.py": {
-      "sha256": "58846638a92b82c3e42b1fbe7095fdd0054ab5e000c3618f905f7a0e16743d76",
-      "bytes": 23529
+      "sha256": "7b742da0cb6ca7a2cca6ff9a26e5ef4f283063decc527adc86e1cff03ef7ca43",
+      "bytes": 25141
     },
     "assets/runtime/scripts/vision.py": {
       "sha256": "3c5ae15a346cb71642316840503760752cac59326fc9c60077ad26ddfabf675d",
