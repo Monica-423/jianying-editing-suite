@@ -1,5 +1,9 @@
 name: Windows source and portable draft checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [dev, test, main]
+  pull_request:
+    branches: [test, main]
 permissions:
   contents: read
 jobs:

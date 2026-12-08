@@ -6,7 +6,7 @@
 | --- | --- |
 | `$jianying-editing-suite` | 从素材到草稿、预览、精调交接的整片流程 |
 | `$jianying-media-prepare` | 素材哈希、帧时码、采样帧和解码结果 |
-| `$jianying-media-analysis` | Agent Plan 转写、关键帧视觉分析和剪辑证据 |
+| `$jianying-media-analysis` | Agent Plan 视频/时序帧理解、语音转写和剪辑证据 |
 | `$jianying-voice-captions` | 旁白 WAV、分段音轨和 SRT |
 | `$jianying-music` | BGM、旁白避让混音和响度回执 |
 | `$jianying-visual-assets` | 图页、封面和证据截图的来源清单与核验结果 |
@@ -19,8 +19,22 @@
 
 | 目录 | 用途 |
 | --- | --- |
-| `D:\jianying-editing-suite-deploy` | 开发仓库，保留 Git 历史和独立开发环境。 |
-| `D:\jianying-editing-suite` | 本地部署，`deployment.json` 指向 `releases/<commit>/`，独立 `.local/runtime/` 保存锁定 Python 和音乐环境，`private/` 保存剪辑项目及回执。 |
+| 开发仓库 | 保留 Git 历史和开发依赖。 |
+| 部署工作区 | `deployment.json` 指向 `releases/<commit>/`，独立 `.local/runtime/` 保存锁定 Python 和音乐环境，`private/` 保存剪辑项目及回执。 |
+
+## 分支与发布
+
+| 分支 | 用途 | 合并条件 |
+| --- | --- | --- |
+| `dev` | 日常开发和功能集成。 |
+| `test` | 候选版本集成与验收。`dev` 的改动经 CI 和 Windows 合成项目验收后合入。 |
+| `main` | 稳定部署版本。验收通过的 `test` 版本合入后，部署工作区从 `main` 暂存源码快照。 |
+
+```powershell
+python -B scripts/deploy.py --workspace $deploy stage --ref main
+```
+
+正式版本使用 `vMAJOR.MINOR.PATCH` 标签，并附源码 ZIP 与 SHA-256。剪映版本相关限制和每次验收结果记录在 [验收记录](VERIFICATION.md)。
 
 ## 部署
 
@@ -67,7 +81,7 @@ $source = Join-Path $workspace $receipt.source
 $run = Join-Path $source 'scripts/run.ps1'
 ```
 
-调试开发版时设置 `$workspace = 'D:\jianying-editing-suite-deploy'`，将 `$run` 设为 `Join-Path $workspace 'scripts/run.ps1'`，并在调用时传入 `-Workspace $workspace`。也可显式传入 `-RuntimeRoot` 指定已有的运行根。
+调试开发版时将 `$workspace` 设为开发仓库目录，将 `$run` 设为 `Join-Path $workspace 'scripts/run.ps1'`，并在调用时传入 `-Workspace $workspace`。也可显式传入 `-RuntimeRoot` 指定已有的运行根。
 
 ```powershell
 & $run -Workspace $workspace -SuiteArgs @('prepare', $newProject, $video)
@@ -77,7 +91,7 @@ $run = Join-Path $source 'scripts/run.ps1'
 )
 ```
 
-参考 [剪辑计划](examples/production-plan.json) 与 [视觉素材清单](examples/visual-assets.json)。Agent Plan 密钥保存在本机运行目录的 `.env` 或环境变量 `VOLC_AGENT_API_KEY`，整片入口支持 `ARK_API_KEY` 回退。线上配音、识别和素材分析按任务授权提交相关数据。
+参考 [剪辑计划](examples/production-plan.json) 与 [视觉素材清单](examples/visual-assets.json)。建议为本机运行时配置 Agent Plan 密钥 `VOLC_AGENT_API_KEY`，并在 `.env` 中设置支持视频输入的 `VIDEO_MODEL`。未单独指定时，视频理解沿用 `VISION_MODEL`。整片技能通过套件的 `analyze` 入口先生成有原片时间码的画面动作分析与转写，再把结构化证据用于剪辑编排，不依赖 harness 自身支持视觉输入。模型不接受视频时，套件会改用本地提取的时间序列帧并继续通过 Agent Plan 视觉接口分析。线上配音、识别和素材分析按任务授权提交相关数据；运行 `env cloud-smoke` 会向已配置模型提交合成的语音、图片和运动视频样例。
 
 草稿迁移先在独立目录验证，用户要求登记且剪映已保存退出时再加 `--register`。剪映专业版 11.9.3.14945 在编辑器中保存后，草稿当前可能无法保真再封装。错误会指明受影响的文件，详细范围见 [验收记录](VERIFICATION.md)。
 

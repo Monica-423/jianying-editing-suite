@@ -17,7 +17,8 @@ class VideoTests(unittest.TestCase):
         for seconds in [90,120,150]:
             plan={'version':1,'fps':60,'segments':[{'id':'a','frames':seconds*30,'source_id':'a'},{'id':'b','frames':seconds*30,'source_id':'b'}]}
             self.assertEqual(len(validate_plan(plan,sources)),2)
-        with self.assertRaises(AssertionError):validate_plan({'version':1,'segments':[{'id':'x','frames':7200,'source_id':'a','source_start_us':199999999}]},sources)
+        with self.assertRaisesRegex(ValueError,'source interval'):
+            validate_plan({'version':1,'segments':[{'id':'x','frames':7200,'source_id':'a','source_start_us':199999999}]},sources)
     def test_explicit_duration_range_boundaries_and_material_driven_default(self):
         sources={'a':{'duration_us':600000000}}
         def plan(seconds,limits=None):
@@ -26,11 +27,36 @@ class VideoTests(unittest.TestCase):
             return value
         for seconds in [300,390,480]:self.assertEqual(len(validate_plan(plan(seconds,[300,480]),sources)),1)
         for seconds in [299+59/60,480+1/60]:
-            with self.assertRaises(AssertionError):validate_plan(plan(seconds,[300,480]),sources)
+            with self.assertRaises(ValueError):validate_plan(plan(seconds,[300,480]),sources)
         for seconds in [12,89,90,120,150,151,300,390]:self.assertEqual(len(validate_plan(plan(seconds),sources)),1)
-        with self.assertRaises(AssertionError):validate_plan(plan(0),sources)
+        with self.assertRaises(ValueError):validate_plan(plan(0),sources)
         for limits in [[],[300],[300,480,600],[480,300],[0,480],[True,480],['300',480],[300,float('inf')]]:
-            with self.assertRaises(AssertionError):validate_plan(plan(390,limits),sources)
+            with self.assertRaises(ValueError):validate_plan(plan(390,limits),sources)
+
+    def test_preflight_reports_duration_canvas_and_windows_name(self):
+        sources={'a':{'duration_us':200000000}}
+        plan={'version':1,'fps':60,'duration_range_seconds':[15,16],
+              'segments':[{'id':'a','frames':918,'source_id':'a'}],
+              'project':{'width':1080,'height':1920},'draft_name':'栖霞山·秋日'}
+        self.assertEqual(len(validate_plan(plan,sources)),1)
+        self.assertEqual(validate_plan(plan,sources)[0]['frames'],918)
+        plan['duration_range_seconds']=[18,19]
+        with self.assertRaisesRegex(ValueError,'15.300s'):
+            validate_plan(plan,sources)
+        plan['duration_range_seconds']=[15,16]
+        plan['project']['width']=1079
+        with self.assertRaisesRegex(ValueError,'positive even integers'):
+            validate_plan(plan,sources)
+
+    def test_preflight_rejects_windows_reserved_names_and_keeps_unicode_punctuation(self):
+        sources={'a':{'duration_us':200000000}}
+        plan={'version':1,'fps':60,'segments':[{'id':'a','frames':60,'source_id':'a'}]}
+        plan['draft_name']='栖霞山·秋日'
+        self.assertEqual(len(validate_plan(plan,sources)),1)
+        for name in ('CON','folder.','bad/name','COM1'):
+            plan['draft_name']=name
+            with self.subTest(name=name),self.assertRaisesRegex(ValueError,'draft_name'):
+                validate_plan(plan,sources)
     def test_hlg_tone_map_is_conditional_and_validates_input_tags(self):
         stream={'codec_type':'video','color_transfer':'bt709','color_primaries':'bt709','color_space':'bt709','color_range':'tv'}
         with patch('video.probe',return_value={'streams':[stream]}):self.assertEqual(hlg_to_709_filter('sdr.mp4'),'')

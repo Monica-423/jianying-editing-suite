@@ -39,7 +39,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(combined[:12000],bytes(12000))
         self.assertEqual(len(list((place.parent/'audio').glob('*.wav'))),2)
     def test_overflow_rejected(self):
-        with self.assertRaisesRegex(ValueError,'exceeds slot'): self.assembly(slot_ms=1000)
+        with self.assertRaisesRegex(ValueError,'Narration preflight failed'): self.assembly(slot_ms=1000)
     def test_bom_singleline_actual_offsets(self):
         place=self.assembly(lead_ms=125,slot_ms=3000);self.cache(place)
         cues=p.align(place,self.cfg)

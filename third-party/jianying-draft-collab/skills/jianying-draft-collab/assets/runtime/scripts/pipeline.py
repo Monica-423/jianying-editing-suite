@@ -71,7 +71,7 @@ def assemble(manifest_path, out, cfg, synthesize=False, resume=False):
     out.mkdir(parents=True,exist_ok=True)
     write(out/'assembly-state.json',state)
     rate = int(cfg['TTS_SAMPLE_RATE'])
-    all_pcm, positions, cursor = [], [], 0
+    all_pcm, positions, cursor, overruns = [], [], 0, []
     for number, item in enumerate(segments, 1):
         if not item.get('text', '').strip():
             raise ValueError('Each narration segment needs authoritative text')
@@ -92,7 +92,8 @@ def assemble(manifest_path, out, cfg, synthesize=False, resume=False):
         needed = lead + spoken_frames + trail
         requested = round(float(item.get('slot_ms', 0)) * rate / 1000)
         if requested and requested < needed:
-            raise ValueError(f'{item["id"]}: speech exceeds slot; expand timeline or revise narration, never truncate')
+            overruns.append({'id':item['id'],'speech_ms':round(spoken_frames*1000/rate),
+                             'slot_ms':round(requested*1000/rate),'excess_ms':round((needed-requested)*1000/rate)})
         total = max(needed, requested)
         padded = bytes(lead * 2) + pcm + bytes((total - lead - spoken_frames) * 2)
         target = out / 'audio' / f'{number:02d}_narration.wav'
@@ -104,6 +105,9 @@ def assemble(manifest_path, out, cfg, synthesize=False, resume=False):
                           'equivalences': item.get('equivalences', {})})
         all_pcm.append(padded)
         cursor += total
+    if overruns:
+        details='; '.join(f'{item["id"]}: {item["speech_ms"]}ms speech in {item["slot_ms"]}ms slot (+{item["excess_ms"]}ms including silence)' for item in overruns)
+        raise ValueError('Narration preflight failed: '+details+'. Expand the timeline or revise the listed narration; no speech was truncated')
     wav(out / 'continuous.wav', rate, b''.join(all_pcm))
     write(out / 'placement.json', {'sample_rate': rate, 'total_frames': cursor,
                                   'segments': positions, 'master_sha256': sha(out / 'continuous.wav')})

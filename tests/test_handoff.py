@@ -123,6 +123,45 @@ class HandoffTest(unittest.TestCase):
                 restore(self.zip, projects, "草稿", None, True)
         self.assertEqual(portable.read(index), concurrent)
 
+    def test_registration_records_indexed_draft_and_pending_interface_checks(self):
+        from suite import record_registration, record_ui_verification
+
+        project = self.root / "suite-project"
+        (project / "engineering").mkdir(parents=True)
+        (project / "state.json").write_bytes(portable.dump({"stage": "built"}))
+        projects = self.root / "Projects"
+        destination = projects / "已登记草稿"
+        destination.mkdir(parents=True)
+        (destination / "draft_meta_info.json").write_bytes(portable.dump({"draft_id": "registered-id"}))
+        archive = self.root / "draft.zip"
+        archive.write_bytes(b"verified archive")
+        (projects / "root_meta_info.json").write_bytes(portable.dump({"all_draft_store": [{
+            "draft_id": "registered-id", "draft_fold_path": str(destination),
+        }]}))
+
+        receipt = record_registration(project, archive, {
+            "draft": str(destination), "registered": True, "native_read": "passed",
+        })
+        self.assertTrue(receipt["homepage_indexed"])
+        saved = portable.read(project / "engineering/registration.json")
+        state = portable.read(project / "state.json")
+        self.assertEqual(saved["status"], "registered")
+        self.assertEqual(saved["homepage_card"], "pending_ui_verification")
+        self.assertEqual(state["stage"], "registered")
+        record_ui_verification(project, "visible", "passed")
+        rerun = record_registration(project, archive, {
+            "draft": str(destination), "registered": True, "native_read": "passed",
+        })
+        self.assertTrue(rerun["homepage_indexed"])
+        self.assertEqual(portable.read(project / "engineering/registration.json")["homepage_card"], "visible")
+        self.assertEqual(portable.read(project / "state.json")["in_app_playback"], "passed")
+
+    def test_registration_requires_existing_suite_project_state(self):
+        from suite import record_registration
+
+        with self.assertRaisesRegex(ValueError, "state.json"):
+            record_registration(self.root / "missing-project", self.zip, {"draft": str(self.draft)})
+
 
 if __name__ == "__main__":
     unittest.main()

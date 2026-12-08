@@ -1,6 +1,7 @@
 """Deterministic real-footage production. Host Agent supplies evidence-based plan/images."""
 import argparse,json,subprocess,shutil,math,wave,hashlib,os
 from pathlib import Path
+import re
 from pipeline import read,write,sha,fingerprint,config,assemble,align,asr
 from visual_assets import audit_images
 
@@ -36,28 +37,57 @@ def prepare(inputs,project):
     write(p/'sources.json',sources);write(p/'state.json',{'stage':'prepared','needs':'Agent: evidence-based duration, observations, production-plan.json, music score and verified image assets','defaults':{'fps':60,'music':{'mode':'score'},'image_lane':'web_chatgpt'}});return status(p)
 def status(p):return read(Path(p)/'state.json')
 def validate_plan(plan,sources):
-    assert plan.get('version')==1
-    rows=plan['segments'];assert rows and len({r['id'] for r in rows})==len(rows)
+    if not isinstance(plan,dict) or plan.get('version')!=1:raise ValueError('production-plan.json must use version 1')
+    rows=plan.get('segments')
+    if not isinstance(rows,list)or not rows:raise ValueError('Plan preflight failed: segments must be a nonempty array')
+    errors=[]
+    ids=[row.get('id') for row in rows if isinstance(row,dict)]
+    if len(ids)!=len(rows)or any(not isinstance(item,str)or not item for item in ids):errors.append('each segment needs an ID')
+    elif len(set(ids))!=len(ids):errors.append('segment IDs must be unique')
+    fps=plan.get('fps',60)
+    if type(fps)not in(int,float)or not math.isfinite(fps)or fps<=0:errors.append('fps must be a positive finite number')
+    project=plan.get('project')or{}
+    width=project.get('width',1920);height=project.get('height',1080)
+    if type(width)is not int or type(height)is not int or width<=0 or height<=0 or width%2 or height%2:
+        errors.append('project width and height must be positive even integers')
+    name=plan.get('draft_name')
+    if name is not None and (not isinstance(name,str)or not name.strip()or len(name)>80 or re.search(r'[<>:"/\\|?*\x00-\x1f]',name)or name.strip(' .')!=name or name.upper().split('.')[0]in{'CON','PRN','AUX','NUL',*(f'{prefix}{number}'for prefix in('COM','LPT')for number in range(1,10))}):
+        errors.append('draft_name must be a short Windows-safe file name without reserved characters or device names')
+    if any(not isinstance(row,dict)or type(row.get('frames'))is not int or row.get('frames',0)<=0 for row in rows):errors.append('each segment must have a positive integer frame count')
+    if errors:raise ValueError('Plan preflight failed: '+'; '.join(errors))
     limits=plan.get('duration_range_seconds')
-    duration=sum(r['frames']for r in rows)/plan.get('fps',60)
-    assert duration>0
+    duration=sum(r['frames']for r in rows)/fps
+    duration_errors=[]
     if limits is not None:
-        assert isinstance(limits,(list,tuple)) and len(limits)==2
-        assert all(type(v) in (int,float) and math.isfinite(v) for v in limits)
-        assert 0<limits[0]<=limits[1]
-        assert limits[0]<=duration<=limits[1]
+        if not isinstance(limits,(list,tuple))or len(limits)!=2 or any(type(value)not in(int,float)or not math.isfinite(value)for value in limits)or not 0<limits[0]<=limits[1]:
+            duration_errors.append('duration_range_seconds must contain an increasing pair of positive numbers')
+        elif not limits[0]<=duration<=limits[1]:
+            duration_errors.append(f'timeline is {duration:.3f}s, outside duration_range_seconds {limits[0]:.3f} to {limits[1]:.3f}s')
+    if duration_errors:raise ValueError('Plan preflight failed: '+'; '.join(duration_errors))
     for r in rows:
-        assert type(r['frames']) is int and r['frames']>0
-        assert bool(r.get('source_id'))!=bool(r.get('image_id'))
+        if bool(r.get('source_id'))==bool(r.get('image_id')):
+            errors.append(f'{r["id"]}: choose exactly one source video or image')
         if r.get('source_id'):
-            s=sources[r['source_id']];assert 0<=r.get('source_start_us',0)<s['duration_us']
-            assert r.get('speed',1)>0
-            assert r.get('source_start_us',0)<r.get('source_end_us',s['duration_us'])<=s['duration_us']
-            required=r['frames']/plan.get('fps',60)*1e6*r.get('speed',1)
-            assert r.get('hold_tail') or r.get('source_start_us',0)+required<=r.get('source_end_us',s['duration_us'])
+            source=sources.get(r['source_id'])
+            if source is None:
+                errors.append(f'{r["id"]}: unknown source_id {r["source_id"]}')
+                continue
+            start=r.get('source_start_us',0);end=r.get('source_end_us',source['duration_us']);speed=r.get('speed',1)
+            if type(start)is not int or type(end)is not int or not 0<=start<end<=source['duration_us']:
+                errors.append(f'{r["id"]}: source interval must stay inside the source duration')
+                continue
+            if type(speed)not in(int,float)or not math.isfinite(speed)or speed<=0:
+                errors.append(f'{r["id"]}: speed must be a positive finite number')
+                continue
+            required=r['frames']/fps*1e6*speed
+            if not r.get('hold_tail') and start+required>end:
+                errors.append(f'{r["id"]}: source interval is shorter than the planned segment')
+    if errors:raise ValueError('Plan preflight failed: '+'; '.join(errors))
     return rows
 def build(project):
-    p=Path(project).resolve();eng=p/'engineering';plan=read(p/'production-plan.json');sources={s['id']:s for s in read(p/'sources.json')};rows=validate_plan(plan,sources)
+    p=Path(project).resolve();eng=p/'engineering';plan=read(p/'production-plan.json');plan.setdefault('draft_name',p.name);sources={s['id']:s for s in read(p/'sources.json')};rows=validate_plan(plan,sources)
+    project_spec=plan.get('project',{})
+    output_width=int(project_spec.get('width',1920));output_height=int(project_spec.get('height',1080))
     from music import legacy_cache,request_identity
     from music_adapter import plan_ready,MusicPlanRequired
     # Work out the existing voice-cache identity before any paid request. A legacy
@@ -142,12 +172,12 @@ def build(project):
     write(p/'state.json',{'stage':'rendering','voice':str(voice)})
     cursor=0;visuals=[]
     for number,r in enumerate(rows,1):
-        dest=package/'video'/f'{number:02}-{r["id"]}.mp4';signature=fingerprint({'render_profile':'contain-1080p-hlg709-v2','row':r,'source':sources.get(r.get('source_id')),'image':images.get(r.get('image_id'))});receipt=eng/(r['id']+'.render.json')
+        dest=package/'video'/f'{number:02}-{r["id"]}.mp4';signature=fingerprint({'render_profile':'contain-configurable-hlg709-v3','canvas':[output_width,output_height],'row':r,'source':sources.get(r.get('source_id')),'image':images.get(r.get('image_id'))});receipt=eng/(r['id']+'.render.json')
         if not (receipt.exists() and dest.exists() and read(receipt).get('signature')==signature and read(receipt).get('sha256')==sha(dest)):
             if r.get('image_id'):
-                im=images[r['image_id']];source=p/im['path'];args=['-loop','1','-i',source];vf='scale=1690:950:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:white,fps='+str(fps);shutil.copy2(source,package/'images'/(r['image_id']+source.suffix))
+                im=images[r['image_id']];source=p/im['path'];args=['-loop','1','-i',source];vf=f'scale={output_width}:{output_height}:force_original_aspect_ratio=decrease,pad={output_width}:{output_height}:(ow-iw)/2:(oh-ih)/2:white,fps={fps}';shutil.copy2(source,package/'images'/(r['image_id']+source.suffix))
             else:
-                source=sources[r['source_id']]['path'];args=['-threads','2','-ss',r.get('source_start_us',0)/1e6,'-i',source];vf=f"trim=duration={(r.get('source_end_us',sources[r['source_id']]['duration_us'])-r.get('source_start_us',0))/1e6},setpts=(PTS-STARTPTS)/{r.get('speed',1)},scale=1920:1080:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:white,setsar=1,fps={fps}"
+                source=sources[r['source_id']]['path'];args=['-threads','2','-ss',r.get('source_start_us',0)/1e6,'-i',source];vf=f"trim=duration={(r.get('source_end_us',sources[r['source_id']]['duration_us'])-r.get('source_start_us',0))/1e6},setpts=(PTS-STARTPTS)/{r.get('speed',1)},scale={output_width}:{output_height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={output_width}:{output_height}:(ow-iw)/2:(oh-ih)/2:white,setsar=1,fps={fps}"
                 color_filter=hlg_to_709_filter(source)
                 if color_filter:vf=vf.replace(',pad=',','+color_filter+',pad=',1)
                 if r.get('hold_tail'):vf+=f',tpad=stop_mode=clone:stop_duration={r["frames"]/fps}'
@@ -155,9 +185,10 @@ def build(project):
             ff([*args,'-vf',vf,'-frames:v',r['frames'],'-an','-c:v','libx264','-preset','fast','-crf','20','-threads','2','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv','-map_metadata','-1',dest]);write(receipt,{'signature':signature,'sha256':sha(dest)})
         start=round(cursor/fps*1e6);cursor+=r['frames'];visuals.append({'id':r['id'],'path':str(dest.relative_to(package)).replace('\\','/'),'start_us':start,'duration_us':round(cursor/fps*1e6)-start,'volume':0})
     total=round(cursor/fps*1e6)
-    draft={'schema_version':2,'project':{'width':1920,'height':1080,'fps':fps},'tracks':[{'id':'picture','type':'video','segments':visuals}]}
+    draft={'schema_version':2,'project':{'width':output_width,'height':output_height,'fps':fps},'tracks':[{'id':'picture','type':'video','segments':visuals}]}
     for name,file in [('narration','旁白.wav'),('music','音乐.wav')]:draft['tracks'].append({'id':name,'type':'audio','segments':[{'id':name+'01','path':'audio/'+file,'start_us':0,'duration_us':total,'volume':1}]})
-    draft['tracks'].append({'id':'captions','type':'text','segments':[{'id':f'C{i:03}','text':c['display_text'],'start_us':c['start_ms']*1000,'duration_us':(c['end_ms']-c['start_ms'])*1000,'style':{'size':7,'align':1},'clip_settings':{'transform_y':-.85},'border':{'color':[0,0,0],'width':20}} for i,c in enumerate(cues)]});write(package/'draft-plan.json',draft)
+    caption_y=-.63 if output_height>output_width else -.85
+    draft['tracks'].append({'id':'captions','type':'text','segments':[{'id':f'C{i:03}','text':c['display_text'],'start_us':c['start_ms']*1000,'duration_us':(c['end_ms']-c['start_ms'])*1000,'style':{'size':7,'align':1},'clip_settings':{'transform_y':caption_y},'border':{'color':[0,0,0],'width':20}} for i,c in enumerate(cues)]});write(package/'draft-plan.json',draft)
     timeline={'fps':fps,'total_frames':cursor,'duration_us':total,'sources':list(sources.values()),'segments':rows,'visuals':visuals,'cues':cues};write(package/'timeline.json',timeline)
     preview=out/'完整预览.mp4';signature=fingerprint({'draft':draft,'visuals':[sha(package/v['path']) for v in visuals],'mix':sha(package/'audio/混音.wav')});pr=eng/'preview.json'
     picture_signature=fingerprint({'visuals':[(v,sha(package/v['path'])) for v in visuals],'cues':cues})
@@ -170,14 +201,16 @@ def build(project):
             (eng/'concat.txt').write_text('\n'.join("file '"+(package/v['path']).as_posix()+"'" for v in visuals)+'\n',encoding='utf-8')
             ff(['-f','concat','-safe','0','-i',eng/'concat.txt','-i',package/'audio/混音.wav','-c:v','copy','-c:a','aac','-map_metadata','-1',eng/'preview-clean.mp4'])
             shutil.copy2(package/'subtitles/captions.srt',eng/'preview.srt')
-            subprocess.run([subtitle_ffmpeg(),'-v','error','-nostdin','-y','-i','preview-clean.mp4','-vf',"subtitles=preview.srt:force_style='FontName=Microsoft YaHei,FontSize=20,Outline=1,MarginV=22'",'-c:v','libx264','-preset','fast','-crf','20','-threads','2','-c:a','copy','-map_metadata','-1',str(preview)],cwd=eng,check=True);write(pr,{'signature':signature,'picture_signature':picture_signature})
+            margin_v=300 if output_height>output_width else 22
+            subtitle_size=14 if output_height>output_width else 20
+            subprocess.run([subtitle_ffmpeg(),'-v','error','-nostdin','-y','-i','preview-clean.mp4','-vf',f"subtitles=preview.srt:force_style='FontName=Microsoft YaHei,FontSize={subtitle_size},Outline=1,MarginV={margin_v}'",'-c:v','libx264','-preset','fast','-crf','20','-threads','2','-c:a','copy','-map_metadata','-1',str(preview)],cwd=eng,check=True);write(pr,{'signature':signature,'picture_signature':picture_signature})
     import draft_backend as b
     from native_bridge import normalize_created
     native=out/'剪映草稿';identity=fingerprint(draft);nr=eng/'native.json'
     if not (native.exists() and nr.exists() and read(nr)['identity']==identity):
         if native.exists():raise ValueError('Draft changed: use a new project version; existing draft preserved')
         c=b.build(draft,package);app=b.app_dir();destination=b.DEFAULT_PROJECTS/plan.get('draft_name',p.name)
-        b.stage(c,native,destination,None,app);receipt=read(native/'batch-receipt.json');receipt.update(backend='bundled_lyra',state='validated',native_validation=normalize_created(native,app,1920,1080));write(native/'batch-receipt.json',receipt);write(nr,{'identity':identity,'music_identity':music_identity})
+        b.stage(c,native,destination,None,app);receipt=read(native/'batch-receipt.json');receipt.update(backend='bundled_lyra',state='validated',native_validation=normalize_created(native,app,output_width,output_height));write(native/'batch-receipt.json',receipt);write(nr,{'identity':identity,'music_identity':music_identity})
     deferred = os.environ.get('JY_DEFER_REGISTRATION') == '1'
     registration={'registered':False,'reason':'restore must register the verified bundle' if deferred else 'application running'}
     if not deferred and not b.running():

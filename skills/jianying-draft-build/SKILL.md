@@ -11,4 +11,4 @@ description: "从已准备素材和剪辑计划构建可编辑剪映草稿、完
 & $run -Workspace $workspace -SuiteArgs @('build', $project)
 ```
 
-核对返回阶段和 `state.json`。出现 `needs_music_plan`、`needs_caption_review` 或 `needs_image_audit` 时，处理报告指出的输入再以同一命令继续，复用有效缓存。成功后检查 `delivery/` 下的草稿、预览、`精调交接.md` 和 `Jianying-draft.zip`。编辑器内精调、保存和导出另行记录。
+构建会先校验帧数与目标时长、画布尺寸和剪映安全草稿名。遇到配音超出镜头时隙时，它会汇总所有超时句子并停止，不截断语音。核对返回阶段和 `state.json`。出现 `needs_music_plan`、`needs_caption_review` 或 `needs_image_audit` 时，处理报告指出的输入再以同一命令继续，复用有效缓存。成功后检查 `delivery/` 下的草稿、预览、`精调交接.md` 和 `Jianying-draft.zip`。需要直接登记时，使用 [草稿迁移](../jianying-draft-transfer/SKILL.md) 并附上 `--project $project`；打开剪映核对首页卡片和播放后，用 `record-ui` 把观察结果写回项目。

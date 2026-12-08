@@ -16,8 +16,8 @@
       "bytes": 10655
     },
     "assets/runtime/config.example.env": {
-      "sha256": "0c6b884fa413c7c676b90cf4e415c53f82a04c92c1998b912579ac9b44b41dd9",
-      "bytes": 779
+      "sha256": "565f2e63047db02a9c2a98910f1384855bb75e99057354e569674b93492a228a",
+      "bytes": 792
     },
     "assets/runtime/ensure_env.ps1": {
       "sha256": "a717a604eb5a352a8c3bd2f731a0cbb43795c33887348ef9b8f55c2e17b7127f",
@@ -84,8 +84,8 @@
       "bytes": 2352
     },
     "assets/runtime/runtime-manifest.json": {
-      "sha256": "618f04c6405e4971b6f7890458d6fe7a6f10643dd01bafad70a7c8ccb64b8f39",
-      "bytes": 27049
+      "sha256": "027add412be5d0934a7a454cf4925e9fc73583933ec76f9fe41f9e461a95e5d8",
+      "bytes": 27910
     },
     "assets/runtime/scripts/build_import_package.py": {
       "sha256": "638643e5cb20b5cf21b05426e354b0ceb0b035e6151d1e7cdbb1049e8166d93a",
@@ -96,8 +96,8 @@
       "bytes": 1309
     },
     "assets/runtime/scripts/cloud_smoke.py": {
-      "sha256": "3f227a4dfe9859ecf277fa8968916ffe8a114ae4c9fceaeb35492b51f9e7f3cc",
-      "bytes": 5390
+      "sha256": "b32dbfad2254429767fa2941dfa69204ed564fb74c9b795a0fbd3b4bb2eec29c",
+      "bytes": 9841
     },
     "assets/runtime/scripts/draft_backend.py": {
       "sha256": "8e97f66062f9e1fd63a6882d0f846721e7d7db36c0c935ea5089c819ffb97213",
@@ -152,20 +152,20 @@
       "bytes": 17335
     },
     "assets/runtime/scripts/pipeline.py": {
-      "sha256": "d3d3c56693cef7f81b43263684403a5a72668357527825e3adbf9d43903e450a",
-      "bytes": 13122
+      "sha256": "8c62fdcbdf718e84ff9c101d5ff7d30bca8353f676d417d66d09f3e0a4e7f098",
+      "bytes": 13548
     },
     "assets/runtime/scripts/replay_recorded.py": {
       "sha256": "f297a22a54b3f818d4f879c546874b69f7cee290102da29541cd14406e83e229",
       "bytes": 1347
     },
     "assets/runtime/scripts/runtime_env.py": {
-      "sha256": "f81c3099843853e83008e1befb94ff96031cde9ecdc3e6a7bf8d9004013fffda",
-      "bytes": 21451
+      "sha256": "b10ce4bed59488d297f434d7e113768b2de54cdf39509246c09a515dfe10cb77",
+      "bytes": 21652
     },
     "assets/runtime/scripts/test_cloud_smoke.py": {
-      "sha256": "b1bb3bc3938d9d7d664f0c3c02495bc281a9dac2e01b2ae88c5d9cd8ead20617",
-      "bytes": 2857
+      "sha256": "421f98a018438b502daa7578a4c35838a56bfb0c7c7cc6759a353d434b85d885",
+      "bytes": 4339
     },
     "assets/runtime/scripts/test_music.py": {
       "sha256": "e2300eb71a770ff2c4a5f0c2c74893c92a499d33b355dc6cdd01044df8db1cb5",
@@ -184,20 +184,20 @@
       "bytes": 6274
     },
     "assets/runtime/scripts/test_pipeline.py": {
-      "sha256": "eddfbda53e5a85571c4f25115a94cba411fabe068b5815e6a866a667d8b6d3fc",
-      "bytes": 4705
+      "sha256": "127eea356986fe0ba3c4582707ec26dec85bf9975f2e2f87047c5cdd14aebbcc",
+      "bytes": 4719
     },
     "assets/runtime/scripts/test_runtime_env.py": {
       "sha256": "30a57b73a0548da8b237c8052551a67a9f46b7aa4763abb07d1f906daf30b0e3",
       "bytes": 9084
     },
     "assets/runtime/scripts/test_video.py": {
-      "sha256": "5d7160d9c35476daf8d9d54498a0fadf4c77f5662ac1a6e335543571ff392d6a",
-      "bytes": 5121
+      "sha256": "c7ebb07642cbfa31f5a0c482fb12b7eb3811793b06db9fd303276485c8138b3e",
+      "bytes": 6525
     },
     "assets/runtime/scripts/test_vision.py": {
-      "sha256": "be913730e5199f3029201ee1d472029bb6360bc0f4d067c7222be778d416546b",
-      "bytes": 1292
+      "sha256": "246945b4f511cd7fd6066038bafa92826113a4af7e3e05f8fd6c49aa48c5a26f",
+      "bytes": 3719
     },
     "assets/runtime/scripts/test_visual_assets.py": {
       "sha256": "42d083b5ea93a7bdfd3cab80b685c99cd4379979b0b48b142cc4121c819b4009",
@@ -408,20 +408,20 @@
       "bytes": 833
     },
     "assets/runtime/scripts/video.py": {
-      "sha256": "83f6404dc4b67647b4ab19295f7b6a3f076b0d884669ddca1e708c2f921105bf",
-      "bytes": 19367
+      "sha256": "7cb43bf5be15a8aea858c76f34e6a64fd15fd7010362ec2514785a7e1b329300",
+      "bytes": 22436
     },
     "assets/runtime/scripts/vision.py": {
-      "sha256": "c72da4d5839b848b17c024927ffc81aeba1c506f914fd1e135d9120d8c077226",
-      "bytes": 2203
+      "sha256": "3c5ae15a346cb71642316840503760752cac59326fc9c60077ad26ddfabf675d",
+      "bytes": 4317
     },
     "assets/runtime/scripts/visual_assets.py": {
       "sha256": "5a477ba6cced778a830d50ec00e650852ba27cd0f5c283f41a1be0cc409c6a88",
       "bytes": 12023
     },
     "assets/runtime/scripts/volc_audio.py": {
-      "sha256": "e7047679c5fd969c990c16944b0f41ebf4845ee32885be70740b696525f67423",
-      "bytes": 10712
+      "sha256": "0f78a1b74350533971e5b029cf8f8705ab7aa9a51690226073bbffff26a05649",
+      "bytes": 10729
     },
     "assets/runtime/使用说明.md": {
       "sha256": "aa3bad608ba8d8789358e2e93460826f8758890ad5089f5d475a31b50c0a52f6",

@@ -15,7 +15,7 @@ PUBLIC = {
     "README.md", "INSTALL_PROMPT.md", "AGENTS.md", "VERIFICATION.md", "LICENSE", "NOTICE",
     "THIRD_PARTY.md", ".gitattributes", ".gitignore", ".github/workflows/windows.yml", "scripts/run.ps1",
     "scripts/setup.ps1", "scripts/release.py", "scripts/deploy.py", "src/suite.py", "src/portable.py", "src/analyze.py",
-    "examples/production-plan.json", "examples/visual-assets.json", "tests/test_handoff.py", "tests/test_deploy.py",
+    "examples/production-plan.json", "examples/visual-assets.json", "tests/test_handoff.py", "tests/test_deploy.py", "tests/test_analysis.py",
     "skills/jianying-editing-suite/SKILL.md", "skills/jianying-media-prepare/SKILL.md",
     "skills/jianying-media-analysis/SKILL.md", "skills/jianying-voice-captions/SKILL.md",
     "skills/jianying-music/SKILL.md", "skills/jianying-visual-assets/SKILL.md",

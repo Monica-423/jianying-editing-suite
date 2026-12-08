@@ -190,7 +190,10 @@ def _cloud():
     return {'status': 'configured_unverified' if present else 'missing_configuration',
             'detail': {'configured': present, 'configuration_file': str(ROOT / '.env'),
                        'tts': values.get('TTS_MODEL'), 'asr': values.get('ASR_MODEL'),
-                       'vision': values.get('VISION_MODEL'), 'auth_verified': False},
+                       'vision': values.get('VISION_MODEL'),
+                       'video': values.get('VIDEO_MODEL') or values.get('VISION_MODEL'),
+                       'video_input': 'direct preferred with Agent Plan frame fallback',
+                       'auth_verified': False},
             'reason': None if present else 'Dedicated VOLC_AGENT_API_KEY is missing'}
 
 

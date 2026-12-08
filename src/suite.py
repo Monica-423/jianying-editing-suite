@@ -43,11 +43,105 @@ def write_index(path, payload, previous):
         temporary.unlink(missing_ok=True)
 
 
+def validate_suite_project(project):
+    root = Path(project).resolve()
+    state_path = root / "state.json"
+    if not state_path.is_file():
+        raise ValueError("--project must point to a prepared suite project with state.json")
+    return root, state_path
+
+
+def record_registration(project, archive, result, homepage_card=None, playback=None):
+    root, state_path = validate_suite_project(project)
+    state = read(state_path)
+    destination = Path(result["draft"]).resolve()
+    meta = read(destination / "draft_meta_info.json")
+    projects = destination.parent
+    index_path = projects / "root_meta_info.json"
+    index = read(index_path) if index_path.is_file() else {"all_draft_store": []}
+    indexed = any(
+        row.get("draft_id") == meta.get("draft_id") and
+        Path(row.get("draft_fold_path", "")).resolve() == destination
+        for row in index.get("all_draft_store", [])
+    )
+    archive_hash = sha(archive)
+    receipt_path = root / "engineering" / "registration.json"
+    previous = read(receipt_path) if receipt_path.is_file() else {}
+    same_registration = (previous.get("archive_sha256") == archive_hash and
+                         previous.get("draft_id") == meta.get("draft_id"))
+    receipt = {
+        "status": "registered" if result.get("registered") else "restored",
+        "archive_sha256": archive_hash,
+        "draft": str(destination),
+        "draft_id": meta.get("draft_id"),
+        "registered": bool(result.get("registered")),
+        "homepage_indexed": indexed,
+        "homepage_card": (homepage_card or
+                          (previous.get("homepage_card") if same_registration else None) or
+                          ("pending_ui_verification" if indexed else "not_indexed")),
+        "in_app_playback": (playback or
+                            (previous.get("in_app_playback") if same_registration else None) or
+                            "pending_ui_verification"),
+        "native_validation": {key: value for key, value in result.items()
+                               if key not in ("draft", "registered", "reused")},
+    }
+    engineering = root / "engineering"
+    engineering.mkdir(exist_ok=True)
+    temporary = receipt_path.with_suffix(".json.tmp")
+    temporary.write_bytes(dump(receipt))
+    temporary.replace(receipt_path)
+    state["registration"] = receipt
+    state["stage"] = "registered" if receipt["registered"] and indexed else "restored"
+    state["in_app_playback"] = receipt["in_app_playback"]
+    temporary_state = state_path.with_suffix(".json.tmp")
+    temporary_state.write_bytes(dump(state))
+    temporary_state.replace(state_path)
+    validation_path = engineering / "validation.json"
+    if validation_path.is_file():
+        validation = read(validation_path)
+        validation["registration"] = receipt
+        temporary_validation = validation_path.with_suffix(".json.tmp")
+        temporary_validation.write_bytes(dump(validation))
+        temporary_validation.replace(validation_path)
+    return {**result, "project_receipt": str(receipt_path), "homepage_indexed": indexed}
+
+
+def record_ui_verification(project, homepage_card=None, playback=None):
+    root, state_path = validate_suite_project(project)
+    receipt_path = root / "engineering" / "registration.json"
+    if not receipt_path.is_file():
+        raise ValueError("Restore and validate the draft before recording editor checks")
+    if homepage_card is None and playback is None:
+        raise ValueError("Record at least one observed homepage or playback result")
+    receipt = read(receipt_path)
+    if homepage_card is not None:
+        receipt["homepage_card"] = homepage_card
+    if playback is not None:
+        receipt["in_app_playback"] = playback
+    temporary = receipt_path.with_suffix(".json.tmp")
+    temporary.write_bytes(dump(receipt))
+    temporary.replace(receipt_path)
+    state = read(state_path)
+    state["registration"] = receipt
+    state["in_app_playback"] = receipt["in_app_playback"]
+    temporary_state = state_path.with_suffix(".json.tmp")
+    temporary_state.write_bytes(dump(state))
+    temporary_state.replace(state_path)
+    validation_path = root / "engineering" / "validation.json"
+    if validation_path.is_file():
+        validation = read(validation_path)
+        validation["registration"] = receipt
+        temporary_validation = validation_path.with_suffix(".json.tmp")
+        temporary_validation.write_bytes(dump(validation))
+        temporary_validation.replace(validation_path)
+    return receipt
+
+
 def restore(archive, projects, name, app, register):
     from draft_backend import running
     from native_bridge import validate
     projects = checked_path(projects.absolute()).resolve()
-    if (not name.strip() or not re.fullmatch(r'[\w .()-]{1,80}', name) or
+    if (not name.strip() or len(name) > 80 or re.search(r'[<>:"/\\|?*\x00-\x1f]', name) or
             name.strip(" .") != name or name.upper().split(".")[0] in
             {"CON", "PRN", "AUX", "NUL", *(f"{p}{i}" for p in ("COM", "LPT") for i in range(1, 10))}):
         raise ValueError("Choose a short Windows-safe draft name")
@@ -126,6 +220,16 @@ def main():
     unpack.add_argument("--projects", type=Path)
     unpack.add_argument("--name", required=True)
     unpack.add_argument("--register", action="store_true")
+    unpack.add_argument("--project", type=Path,
+                        help="Record registration and editor verification status in the suite project")
+    unpack.add_argument("--homepage-card", choices=("visible", "not_visible"),
+                        help="Record the observed homepage card after opening Jianying")
+    unpack.add_argument("--playback", choices=("passed", "failed"),
+                        help="Record the observed in-app playback result")
+    editor_check = actions.add_parser("record-ui")
+    editor_check.add_argument("project", type=Path)
+    editor_check.add_argument("--homepage-card", choices=("visible", "not_visible"))
+    editor_check.add_argument("--playback", choices=("passed", "failed"))
     acceptance = actions.add_parser("acceptance")
     acceptance.add_argument("output", type=Path)
     acceptance.add_argument("--cloud", action="store_true")
@@ -176,9 +280,16 @@ def main():
     elif args.command == "restore":
         app = native_runtime.resolve_app(args.app)[0]
         projects = args.projects or native_runtime.projects_root()
+        if args.project:
+            validate_suite_project(args.project)
         if args.register and projects == args.archive.parent:
             raise ValueError("Keep the input archive outside the registered draft directory")
         result = restore(args.archive, projects, args.name, app, args.register)
+        if args.project:
+            result = record_registration(args.project, args.archive, result,
+                                         args.homepage_card, args.playback)
+    elif args.command == "record-ui":
+        result = record_ui_verification(args.project, args.homepage_card, args.playback)
     elif args.cloud:
         from cloud_smoke import run
         result = run(args.output)

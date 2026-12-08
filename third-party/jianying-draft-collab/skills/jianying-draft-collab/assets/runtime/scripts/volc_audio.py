@@ -5,7 +5,7 @@ import requests
 
 TTS_URL='https://openspeech.bytedance.com/api/v3/plan/tts/unidirectional'
 ASR_URL='wss://openspeech.bytedance.com/api/v3/plan/sauc/bigmodel_nostream'
-DEFAULTS={'FFMPEG_SUBTITLE_BIN':'','VISION_MODEL':'doubao-seed-2.1-pro','VISION_ENDPOINT':'https://ark.cn-beijing.volces.com/api/plan/v3/responses','AUDIO_PROVIDER':'volc_agent_plan','TTS_MODEL':'doubao-seed-tts-2.0',
+DEFAULTS={'FFMPEG_SUBTITLE_BIN':'','VISION_MODEL':'doubao-seed-2.1-pro','VIDEO_MODEL':'','VISION_ENDPOINT':'https://ark.cn-beijing.volces.com/api/plan/v3/responses','AUDIO_PROVIDER':'volc_agent_plan','TTS_MODEL':'doubao-seed-tts-2.0',
 'TTS_VOICE':'zh_female_vv_uranus_bigtts','TTS_ENDPOINT':TTS_URL,'TTS_RESOURCE_ID':'seed-tts-2.0',
 'TTS_NATIVE_SAMPLE_RATE':'24000','TTS_SAMPLE_RATE':'48000','TTS_SPEECH_RATE':'0',
 'ASR_MODEL':'doubao-seed-asr-2.0','ASR_ENDPOINT':ASR_URL,

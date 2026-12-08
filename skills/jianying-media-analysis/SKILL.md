@@ -1,14 +1,16 @@
 ---
 name: jianying-media-analysis
-description: "用 Agent Plan 对已准备的剪映素材做语音转写和关键帧视觉分析，输出可追踪到原素材的剪辑证据。"
+description: "用 Agent Plan 理解已准备的剪映视频时序和画面动作，转写原声并输出可追踪到原素材的剪辑证据。"
 ---
 
 # 剪映素材分析
 
-从本技能目录的上两级定位源码根，按 [README](../../README.md) 使用 `scripts/run.ps1` 和所选工作区。项目需要来自 `prepare` 的 `sources.json` 和采样帧。
+从本技能目录的上两级定位源码根，按 [README](../../README.md) 使用 `scripts/run.ps1` 和所选工作区。项目需要来自 `prepare` 的 `sources.json`。
 
 ```powershell
 & $run -Workspace $workspace -SuiteArgs @('analyze', $project)
 ```
 
-此命令会通过 Agent Plan 提交采样图像和分段音频，在任务已授权发送相关素材时运行。用 `engineering/analysis/analysis.json` 对照素材哈希、帧文件名和语音分段偏移。把 ASR 的片段内时间加上 `offset_seconds` 后定位原片，按实际画面复核主体、动作和剪辑窗口。遇到未决 ASR 请求记录时，核对该请求结果和现有回执后再决定是否重试。
+此命令通过套件调用 Agent Plan。建议在运行时 `.env` 配置 `VOLC_AGENT_API_KEY`，并把 `VIDEO_MODEL` 设为支持视频输入的模型；省略该项时沿用 `VISION_MODEL`。套件先按原片时码把视频分段并转码，再优先提交视频片段分析场景、动作顺序、镜头运动和剪辑区间。若模型拒绝视频输入，套件从原片对应时段提取关键帧并逐张标注原片时码后交给 Agent Plan 视觉接口。先前成功分析的窗口会保留。该流程不要求调用此技能的 harness 模型支持视觉输入。
+
+检查 `engineering/analysis/analysis.json` 中的媒体 SHA-256、`video_understanding.mode`、视频分析文本、每段原片时间范围和 ASR 片段偏移。时序帧后备会列明帧文件及时间码。每条分析依据原片画面，区分可见事实和待核推断。网络、鉴权或响应解析失败时查看 `engineering/analysis/` 中的 `.pending.json`，先对照服务端回执再处理，避免重复提交未决的付费请求。
