@@ -1,5 +1,6 @@
 name: Windows source and portable draft checks
 on:
+  workflow_dispatch:
   push:
     branches: [dev, test, main]
   pull_request:
