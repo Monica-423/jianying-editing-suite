@@ -196,8 +196,8 @@ class HandoffTest(unittest.TestCase):
             (folder / name).touch()
         sources, destination = prepare_inputs([folder], None)
         self.assertEqual([path.name for path in sources], ["A.mp4", "z.MOV"])
-        self.assertEqual(destination, folder)
-        self.assertEqual(prepare_inputs([self.media], folder), ([self.media], folder))
+        self.assertEqual(destination, folder.resolve())
+        self.assertEqual(prepare_inputs([self.media], folder), ([self.media], folder.resolve()))
 
 
 if __name__ == "__main__":
