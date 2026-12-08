@@ -85,7 +85,8 @@ def forwarding_skill(workspace, name, description):
         f"将 `{workspace.as_posix()}` 作为部署工作区。读取其中的 `{ACTIVE}`，"
         f"使用 `source` 指定的相对路径定位本次部署的源码根。读取该源码根中的 "
         f"`skills/{name}/SKILL.md`，并按其中流程执行。"
-        "调用运行脚本时传入部署工作区的 `-Workspace`；项目素材和产物使用用户指定路径或部署工作区的 `private/`。\n"
+        "调用运行脚本时传入部署工作区的 `-Workspace`。整片项目的源素材副本和中间文件保存在部署工作区的 "
+        "`private/jobs/`，按技能说明回传交付物。\n"
     )
 
 

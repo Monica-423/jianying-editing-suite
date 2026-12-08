@@ -30,7 +30,7 @@ try {
     if ($Tool -eq 'suite') {
         $appArgs = @()
         if ($App) { $appArgs = @('--app', $App) }
-        & $exe -X utf8 (Join-Path $root 'src/suite.py') --runtime $runtime @appArgs @SuiteArgs
+        & $exe -X utf8 (Join-Path $root 'src/suite.py') --runtime $runtime --workspace $workspaceRoot @appArgs @SuiteArgs
     } elseif ($Tool -eq 'voice') {
         $media = $runtimeConfig.media.ffmpeg
         if (-not [IO.Path]::IsPathRooted($media)) { $media = Join-Path $runtime $media }

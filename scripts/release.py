@@ -20,6 +20,7 @@ PUBLIC = {
     "skills/jianying-media-analysis/SKILL.md", "skills/jianying-voice-captions/SKILL.md",
     "skills/jianying-music/SKILL.md", "skills/jianying-visual-assets/SKILL.md",
     "skills/jianying-draft-build/SKILL.md", "skills/jianying-draft-transfer/SKILL.md",
+    "skills/jianying-draft-import/SKILL.md",
 }
 
 
