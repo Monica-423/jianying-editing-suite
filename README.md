@@ -2,7 +2,7 @@
 
 面向 Windows 11 x64 的剪映专业版全链路编辑技能套件。可一站式完成素材准备、视频与原声理解、旁白字幕制作、原创配乐混音、视觉素材核验、编号素材包交付、可编辑剪映草稿构建、首页登记及跨路径草稿导入，也可按需单独调用任一专项技能。
 
-[一句话接入](INSTALL_PROMPT.md) · [Agent 双轨指南](docs/AI_AGENT_GUIDE.md) · [仓库维护入口](AGENTS.md) · [架构说明](docs/ARCHITECTURE.md) · [开发指南](docs/DEVELOPMENT.md) · [开发记录](docs/DEVELOPMENT_LOG.md) · [验收记录](VERIFICATION.md)
+[产品发布页](https://monica-423.github.io/jianying-editing-suite/) · [一句话接入](INSTALL_PROMPT.md) · [Agent 双轨指南](docs/AI_AGENT_GUIDE.md) · [仓库维护入口](AGENTS.md) · [架构说明](docs/ARCHITECTURE.md) · [开发指南](docs/DEVELOPMENT.md) · [开发记录](docs/DEVELOPMENT_LOG.md) · [验收记录](VERIFICATION.md)
 
 ## 给 AI Agent 的一句话
 
