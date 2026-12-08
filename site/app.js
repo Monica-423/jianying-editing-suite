@@ -5,7 +5,7 @@
 
   const PROMPTS = {
     install: {
-      text: `请从 ${REPO_URL} 获取剪映剪辑技能套件，按仓库的 INSTALL_PROMPT.md 在 $HOME\\jianying-editing-suite 完成部署、运行时检查与合成验收，并挂载到当前 Agent 的技能目录，完成后汇报可用能力和待配置项。`,
+      text: `请从 ${REPO_URL} 获取剪映剪辑技能套件，按 INSTALL_PROMPT.md 部署并挂载到当前 Agent。用合成素材验收，导入测试草稿并在剪映专业版首页确认可见、可打开、可播放。汇报各项结果和待配置项。`,
       hint: "粘贴到你的 AI 助手，几分钟内自动装好并汇报可用状态。",
     },
     edit: {

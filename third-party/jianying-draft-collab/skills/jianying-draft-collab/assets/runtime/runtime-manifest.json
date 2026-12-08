@@ -192,7 +192,7 @@
       ]
     },
     "scripts/native_bridge.py": {
-      "sha256": "873b315ab6f301fb28252e119b36530d1780ff7b5f1ee5d8ad34d5b2291c7ad2",
+      "sha256": "7148020e4181c1c31a17c9ba5eaf12cb129f4c81611ca1405db5fce6697e5134",
       "previous_sha256": [
         "04ae8673385636ff09ad18f4329cce187562f16ae23a8726da1a24d6b97ad477",
         "161a24685f895e41ac650e63b302e78dbfa82b3957a05d1235100fc23f292163",

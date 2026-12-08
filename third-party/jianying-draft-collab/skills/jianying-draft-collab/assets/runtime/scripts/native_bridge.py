@@ -14,6 +14,9 @@ def ref(path):return 'local://'+Path(path).resolve().as_posix()
 def transport(app,args,descriptor,cwd=None,timeout=60):
     """Transport for reviewed isolated probes; production callers use run()."""
     app=Path(app).resolve()
+    # A Windows native child can retain a working-directory handle after the
+    # host exits. Keep its working directory outside the request directory.
+    working_dir = cwd or ROOT
     with tempfile.TemporaryDirectory(prefix='jy-native-') as td:
         request=Path(td)/'request.json'
         env={k:v for k,v in os.environ.items() if not any(t in k.upper() for t in ('API_KEY','APIKEY','SECRET','ACCESS_TOKEN'))}
@@ -21,7 +24,7 @@ def transport(app,args,descriptor,cwd=None,timeout=60):
             module=Path(descriptor['module']).resolve()
             if not module.is_relative_to((runtime.state_root()/'local').resolve()):
                 raise runtime.NativePreflightError('Local adapter module must stay in the reviewed device-local directory')
-            write(request,{'module':str(module),'app':str(app),'args':args,'cwd':str(cwd or td),'timeout':timeout})
+            write(request,{'module':str(module),'app':str(app),'args':args,'cwd':str(working_dir),'timeout':timeout})
             result=subprocess.run([sys.executable,'-I',str(Path(__file__).with_name('native_local_worker.py')),str(request)],
                 capture_output=True,timeout=timeout+10,env=env,
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
@@ -32,7 +35,7 @@ def transport(app,args,descriptor,cwd=None,timeout=60):
                     if isinstance(item,dict)and isinstance(item.get('native_local_result'),dict):return item['native_local_result']
                 except ValueError:pass
             raise ValueError('Local native adapter returned no normalized result')
-        write(request,{'executable':str(app/descriptor['cli']),'args':args,'cwd':str(cwd or td),'timeout_ms':timeout*1000})
+        write(request,{'executable':str(app/descriptor['cli']),'args':args,'cwd':str(working_dir),'timeout_ms':timeout*1000})
         return subprocess.run([str(app/descriptor['host']),'--no-env-file',str(Path(__file__).with_name('native_cli.mjs')),str(request)],
            capture_output=True,timeout=timeout+10,env=env,
            creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)

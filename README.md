@@ -10,7 +10,7 @@
 
 将下面这句话直接发给任意支持 Agent Skills 的工具（如 Antigravity、Codex、Claude Code、Cursor、OpenCode、WorkBuddy）：
 
-> 请从 https://github.com/Monica-423/jianying-editing-suite 获取剪映剪辑技能套件，按仓库的 INSTALL_PROMPT.md 在 `$HOME\jianying-editing-suite` 完成部署、运行时检查与合成验收，并挂载到当前 Agent 的技能目录，完成后汇报可用能力和待配置项。
+> 请从 https://github.com/Monica-423/jianying-editing-suite 获取剪映剪辑技能套件，按 INSTALL_PROMPT.md 部署并挂载到当前 Agent。用合成素材验收，导入测试草稿并在剪映专业版首页确认可见、可打开、可播放。汇报各项结果和待配置项。
 
 完整执行步骤见 [安装与接入清单](INSTALL_PROMPT.md)。
 
@@ -98,6 +98,8 @@ $run = Join-Path $stage.source 'scripts/run.ps1'
 )
 & $run -Workspace $deploy -SuiteArgs @('acceptance', (Join-Path $deploy 'private/acceptance'))
 ```
+
+首次安装还需将测试草稿导入剪映当前草稿根，重开剪映确认首页卡片、四轨时间线与播放。首页验收步骤和 Agent 额度建议见[安装清单](INSTALL_PROMPT.md)。
 
 验收通过后挂载用户级技能入口并核对状态：
 
