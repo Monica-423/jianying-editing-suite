@@ -13,8 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PATHS = (
     "AGENTS.md", "README.md", "INSTALL_PROMPT.md", "VERIFICATION.md",
     "LICENSE", "NOTICE", "THIRD_PARTY.md", ".gitattributes", ".gitignore", ".github",
-    "examples", "scripts", "skills", "src", "tests", "third-party",
+    "docs", "examples", "scripts", "skills", "src", "tests", "third-party",
 )
+CLIENT_ROOTS = {
+    "agents": (".agents",),
+    "codex": (".codex",),
+    "claude": (".claude",),
+    "cursor": (".cursor",),
+    "workbuddy": (".workbuddy",),
+    "antigravity": (".gemini", "config"),
+}
 ACTIVE = "deployment.json"
 MARKER = "<!-- Managed by jianying-editing-suite -->"
 
@@ -74,9 +82,35 @@ def catalog(source):
     return skills
 
 
-def profiles(home):
-    return [home / app / "skills" for app in (".codex", ".agents", ".workbuddy")
-            if app == ".agents" or (home / app).is_dir()]
+def client_skills_dir(home, client):
+    if client not in CLIENT_ROOTS:
+        raise ValueError(f"Unknown client: {client}")
+    return home.joinpath(*CLIENT_ROOTS[client], "skills")
+
+
+def detect_clients(home):
+    return [
+        name for name, parts in CLIENT_ROOTS.items()
+        if name == "agents" or home.joinpath(*parts).is_dir()
+    ]
+
+
+def select_clients(home, requested=None, previous_clients=None):
+    if requested:
+        unknown = [name for name in requested if name not in CLIENT_ROOTS]
+        if unknown:
+            raise ValueError(f"Unknown client: {', '.join(unknown)}")
+        chosen = set(requested)
+        return [name for name in CLIENT_ROOTS if name in chosen]
+    if previous_clients:
+        chosen = set(previous_clients)
+        return [name for name in CLIENT_ROOTS if name in chosen]
+    return detect_clients(home)
+
+
+def profiles(home, clients=None):
+    selected = detect_clients(home) if clients is None else select_clients(home, clients)
+    return [client_skills_dir(home, name) for name in selected]
 
 
 def forwarding_skill(workspace, name, description):
@@ -107,27 +141,33 @@ def active_receipt(workspace):
     source = source_root(workspace, receipt["commit"])
     if receipt["source"] != source.relative_to(workspace).as_posix() or receipt["schema"] != 1:
         raise ValueError(f"Invalid deployment receipt: {path}")
+    if "clients" in receipt:
+        clients = receipt["clients"]
+        if not isinstance(clients, list) or not clients or any(name not in CLIENT_ROOTS for name in clients):
+            raise ValueError(f"Invalid deployment clients in receipt: {path}")
     return receipt, source
 
 
-def forwarding_files(workspace, home, skills, selected):
-    for profile in profiles(home):
+def forwarding_files(workspace, home, skills, selected, clients=None):
+    for profile in profiles(home, clients):
         for name in selected:
             yield profile / name / "SKILL.md", forwarding_skill(workspace, name, skills[name])
 
 
-def activate(workspace, home, commit, requested, previous_workspace=None):
+def activate(workspace, home, commit, requested, previous_workspace=None, clients=None):
     source = source_root(workspace, commit)
     skills = catalog(source)
     if not (workspace / ".local/runtime/runtime-config.json").is_file():
         raise ValueError(f"Install the deployment runtime before activation: {workspace}")
     active = workspace / ACTIVE
-    previous = active_receipt(workspace)[0]["skills"] if active.is_file() else []
+    previous_receipt = active_receipt(workspace)[0] if active.is_file() else {}
+    previous = previous_receipt.get("skills", [])
     selected = sorted((set(requested) | set(previous)) if requested else skills)
     for name in selected:
         if name not in skills:
             raise ValueError(f"Unknown skill: {name}")
-    files = list(forwarding_files(workspace, home, skills, selected))
+    selected_clients = select_clients(home, clients, previous_receipt.get("clients"))
+    files = list(forwarding_files(workspace, home, skills, selected, selected_clients))
     allowed_targets = {workspace.as_posix()}
     if previous_workspace is not None:
         allowed_targets.add(previous_workspace.as_posix())
@@ -140,19 +180,26 @@ def activate(workspace, home, commit, requested, previous_workspace=None):
                 raise ValueError(f"Existing skill belongs to a different installation: {path}")
     for path, content in files:
         atomic_write(path, content)
-    receipt = {"schema": 1, "commit": commit, "source": source.relative_to(workspace).as_posix(), "skills": selected}
+    receipt = {
+        "schema": 1,
+        "commit": commit,
+        "source": source.relative_to(workspace).as_posix(),
+        "skills": selected,
+        "clients": selected_clients,
+    }
     atomic_write(active, json.dumps(receipt, indent=2) + "\n")
     return status(workspace, home)
 
 
 def status(workspace, home):
     receipt, source = active_receipt(workspace)
+    selected_clients = select_clients(home, receipt.get("clients"))
     files = []
-    for path, content in forwarding_files(workspace, home, catalog(source), receipt["skills"]):
+    for path, content in forwarding_files(workspace, home, catalog(source), receipt["skills"], selected_clients):
         if not path.is_file() or path.read_text(encoding="utf-8") != content:
             raise ValueError(f"Skill entry is missing or out of sync: {path}")
         files.append(str(path))
-    return {**receipt, "workspace": str(workspace), "mounted_files": files}
+    return {**receipt, "clients": selected_clients, "workspace": str(workspace), "mounted_files": files}
 
 
 def main():
@@ -165,6 +212,12 @@ def main():
     activation = commands.add_parser("activate")
     activation.add_argument("commit")
     activation.add_argument("--skill", action="append", help="Mount this skill. Repeat for additional skills.")
+    activation.add_argument(
+        "--client",
+        action="append",
+        choices=tuple(CLIENT_ROOTS),
+        help="Mount only for this Agent client. Repeat for additional clients.",
+    )
     activation.add_argument(
         "--previous-workspace", type=Path, help="Allow replacing managed entries for this former deployment."
     )
@@ -180,7 +233,7 @@ def main():
             result = {"commit": commit, "source": str(source)}
         elif args.command == "activate":
             previous = args.previous_workspace.resolve() if args.previous_workspace else None
-            result = activate(workspace, home, args.commit, args.skill, previous)
+            result = activate(workspace, home, args.commit, args.skill, previous, args.client)
         else:
             result = status(workspace, home)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

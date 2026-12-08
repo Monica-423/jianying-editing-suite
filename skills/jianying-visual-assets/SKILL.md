@@ -1,16 +1,16 @@
 ---
 name: jianying-visual-assets
-description: "准备或审核剪映讲解图页、封面与证据截图的来源清单，核对原图哈希、素材覆盖和剪辑计划中的使用位置。"
+description: "准备并审核讲解图页、封面与证据截图的来源清单，校验原图 SHA-256 哈希、画面覆盖与剪辑计划引用。"
 ---
 
 # 剪映视觉素材
 
-从本技能目录的上两级定位源码根，按 [README](../../README.md) 使用 `scripts/run.ps1` 和所选工作区。使用 [来源清单示例](../../examples/visual-assets.json) 和 [图页参考](../../third-party/jianying-draft-collab/skills/jianying-draft-collab/references/image-generation.md)。
+从本技能目录的上两级定位源码根，按 [README](../../README.md) 使用 `scripts/run.ps1` 和所选工作区，参考 [来源清单示例](../../examples/visual-assets.json) 与 [图页参考](../../third-party/jianying-draft-collab/skills/jianying-draft-collab/references/image-generation.md)。
 
-保留实拍、截图或图页下载原件。项目使用新增讲解图页时按运行时支持的 Chrome ChatGPT 创建图片流程记录提示词、会话和下载原图哈希。逐项核对原图事实、文字与可读性，在 `production-plan.json` 指定 `visual_asset_manifest`，用项目相对路径记录来源和使用片段。
+保留实拍图、截图或下载原图；采用 Chrome ChatGPT 生成新增讲解图页时，同步在来源清单中记录提示词、会话信息与下载原图哈希。确认画面事实、文字清晰度与可读性后，在 `production-plan.json` 的 `visual_asset_manifest` 字段指向清单文件，并以项目相对路径标注来源与对应片段。
 
 ```powershell
 & $run -Workspace $workspace -Tool video -SuiteArgs @('audit-images', '--project', $project)
 ```
 
-派生视频仍在编码时，可用 `--images-only` 提前核验图像与覆盖。编码结束后更新视频哈希并运行完整审核。文件审核与网页会话中的实际生成证据分别记录。
+派生动画视频仍在编码阶段时，可先传 `--images-only` 完成静图与覆盖核验；编码完成后更新视频哈希并执行完整 `audit-images` 审核。
