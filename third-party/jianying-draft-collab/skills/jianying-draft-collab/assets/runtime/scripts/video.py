@@ -2,8 +2,12 @@
 import argparse,json,subprocess,shutil,math,wave,hashlib,os
 from pathlib import Path
 import re
+import tempfile
 from pipeline import read,write,sha,fingerprint,config,assemble,align,asr
 from visual_assets import audit_images
+
+IMPORT_FOLDERS = {'video': '002-视频', 'audio': '001-音频', 'images': '003-图像', 'subtitles': '004-字幕'}
+AUDIO_FILES = ('旁白.wav', '音乐.wav', '混音.wav')
 
 def ff(args):subprocess.run(['ffmpeg','-v','error','-nostdin','-y',*map(str,args)],check=True)
 def probe(path):return json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(path)]))
@@ -21,20 +25,59 @@ def hlg_to_709_filter(path):
     if any(stream.get(k)!=v for k,v in expected.items()):
         raise ValueError('HLG conversion requires verified BT.2020 non-constant limited-range input tags')
     return 'zscale=primariesin=bt2020:transferin=arib-std-b67:matrixin=bt2020nc:rangein=limited:transfer=linear:npl=100,format=gbrpf32le,tonemap=tonemap=hable:desat=0,zscale=primaries=bt709:transfer=bt709:matrix=bt709:range=limited,format=yuv420p'
-def prepare(inputs,project):
+def prepare(inputs, project, *, input_directory=None):
     from runtime_env import preflight
     readiness=preflight(task='prepare',music={'mode':'score'})
     if not readiness['ready']:raise RuntimeError('Environment incomplete: '+', '.join(map(str,readiness['failed']))+'; prepare the local capabilities before extracting project media')
-    p=Path(project).resolve();p.mkdir(parents=True,exist_ok=False);(p/'engineering').mkdir();sources=[]
-    for i,item in enumerate(inputs,1):
-        f=Path(item).resolve();info=probe(f);sid=f'S{i:03}';video=next(s for s in info['streams'] if s['codec_type']=='video')
-        subprocess.run(['ffmpeg','-v','error','-threads','2','-i',str(f),'-f','null','-'],check=True,capture_output=True)
-        row={'id':sid,'path':str(f),'sha256':sha(f),'duration_us':round(float(info['format']['duration'])*1e6),'width':video['width'],'height':video['height']};sources.append(row)
-        frames=json.loads(subprocess.check_output(['ffprobe','-v','error','-threads','2','-select_streams','v:0','-show_frames','-show_entries','frame=best_effort_timestamp_time','-of','json',str(f)]));write(p/'engineering'/f'{sid}-frame-pts.json',frames)
-        ff(['-threads','2','-i',f,'-vf','fps=1/4,scale=960:-2:out_range=full','-pix_fmt','yuvj420p','-map_metadata','-1',p/'engineering'/f'{sid}-%03d.jpg'])
-        for label,time in [('head',0),('tail',max(0,row['duration_us']/1e6-.08))]:
-            ff(['-threads','2','-ss',time,'-i',f,'-frames:v','1','-vf','scale=960:-2:out_range=full','-pix_fmt','yuvj420p','-map_metadata','-1',p/'engineering'/f'{sid}-{label}.jpg'])
-    write(p/'sources.json',sources);write(p/'state.json',{'stage':'prepared','needs':'Agent: evidence-based duration, observations, production-plan.json, music score and verified image assets','defaults':{'fps':60,'music':{'mode':'score'},'image_lane':'web_chatgpt'}});return status(p)
+    project = Path(project).resolve()
+    if project.exists():
+        raise ValueError(f'Choose a new project directory: {project}')
+    project.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=project.parent, prefix='.jes-prepare-') as staging:
+        candidate = Path(staging) / 'project'
+        source_root = candidate / 'sources'
+        engineering = candidate / 'engineering'
+        source_root.mkdir(parents=True)
+        engineering.mkdir()
+        sources = []
+        for i, item in enumerate(inputs, 1):
+            original = Path(item).absolute()
+            sid = f'S{i:03}'
+            digest = sha(original)
+            copied = source_root / f'{i:03}-{original.name}'
+            shutil.copy2(original, copied)
+            if sha(copied) != digest:
+                raise ValueError(f'Source copy verification failed: {original.name}')
+            info = probe(copied)
+            video = next((stream for stream in info['streams'] if stream['codec_type'] == 'video'), None)
+            if video is None:
+                raise ValueError(f'No video stream: {original.name}')
+            duration = round(float(info['format']['duration']) * 1e6)
+            subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-threads', '2', '-i', str(copied),
+                            '-f', 'null', '-'], check=True, capture_output=True)
+            row = {'id': sid, 'path': str(project / 'sources' / copied.name), 'original_path': str(original),
+                   'sha256': digest, 'duration_us': duration, 'width': video['width'], 'height': video['height']}
+            if input_directory is not None:
+                row['input_directory'] = str(input_directory)
+            sources.append(row)
+            frames = json.loads(subprocess.check_output([
+                'ffprobe', '-v', 'error', '-threads', '2', '-select_streams', 'v:0', '-show_frames',
+                '-show_entries', 'frame=best_effort_timestamp_time', '-of', 'json', str(copied)]))
+            write(engineering / f'{sid}-frame-pts.json', frames)
+            frame_options = ['-pix_fmt', 'yuvj420p', '-map_metadata', '-1']
+            ff(['-threads', '2', '-i', copied, '-vf', 'fps=1/4,scale=960:-2:out_range=full',
+                *frame_options, engineering / f'{sid}-%03d.jpg'])
+            for label, timestamp in [('head', 0), ('tail', max(0, duration / 1e6 - .08))]:
+                ff(['-threads', '2', '-ss', timestamp, '-i', copied, '-frames:v', '1', '-vf',
+                    'scale=960:-2:out_range=full', *frame_options, engineering / f'{sid}-{label}.jpg'])
+        write(candidate / 'sources.json', sources)
+        write(candidate / 'state.json', {
+            'stage': 'prepared',
+            'needs': 'Agent: evidence-based duration, observations, production-plan.json, music score and verified image assets',
+            'defaults': {'fps': 60, 'music': {'mode': 'score'}, 'image_lane': 'web_chatgpt'},
+        })
+        candidate.rename(project)
+    return status(project)
 def status(p):return read(Path(p)/'state.json')
 def validate_plan(plan,sources):
     if not isinstance(plan,dict) or plan.get('version')!=1:raise ValueError('production-plan.json must use version 1')
@@ -84,7 +127,7 @@ def validate_plan(plan,sources):
                 errors.append(f'{r["id"]}: source interval is shorter than the planned segment')
     if errors:raise ValueError('Plan preflight failed: '+'; '.join(errors))
     return rows
-def build(project):
+def build(project, *, defer_registration=False):
     p=Path(project).resolve();eng=p/'engineering';plan=read(p/'production-plan.json');plan.setdefault('draft_name',p.name);sources={s['id']:s for s in read(p/'sources.json')};rows=validate_plan(plan,sources)
     project_spec=plan.get('project',{})
     output_width=int(project_spec.get('width',1920));output_height=int(project_spec.get('height',1080))
@@ -161,21 +204,32 @@ def build(project):
             return status(p)
     assert all(len(c['text'])<=14 for c in cues)
     out=p/'delivery';package=out/'剪映导入包'
-    for name in ['video','audio','images','subtitles']:(package/name).mkdir(parents=True,exist_ok=True)
+    legacy_layout=(out/'剪映草稿').is_dir() and (package/'audio').is_dir() and not (package/IMPORT_FOLDERS['audio']).is_dir()
+    folders={name:name for name in IMPORT_FOLDERS} if legacy_layout else IMPORT_FOLDERS
+    audio_files=AUDIO_FILES if legacy_layout else tuple(f'{i:03}-{name}' for i,name in enumerate(AUDIO_FILES,1))
+    narration_file, music_file, mix_file=audio_files
+    for name in folders.values():(package/name).mkdir(parents=True,exist_ok=True)
     from music import create
     try:music=create(voice/'continuous.wav',cues,eng/'music',music_options if legacy else music_spec,base_dir=p)
     except MusicPlanRequired as error:
         write(p/'state.json',{'stage':'needs_music_plan','reason':str(error),'action':'Revise the score/source; completed narration remains cached for resume'})
         return status(p)
-    for source,dest in [('dialogue.wav','旁白.wav'),('bgm.wav','音乐.wav'),('mix.wav','混音.wav')]:shutil.copy2(eng/'music'/source,package/'audio'/dest)
-    shutil.copy2(voice/'captions.srt',package/'subtitles/captions.srt');write(package/'subtitles/cues.json',cues)
+    for source,dest in zip(('dialogue.wav','bgm.wav','mix.wav'),audio_files):shutil.copy2(eng/'music'/source,package/folders['audio']/dest)
+    caption_file=package/folders['subtitles']/('captions.srt' if legacy_layout else '001-字幕.srt')
+    shutil.copy2(voice/'captions.srt',caption_file);write(eng/'cues.json',cues)
     write(p/'state.json',{'stage':'rendering','voice':str(voice)})
-    cursor=0;visuals=[]
+    cursor=0;visuals=[];image_ids={}
     for number,r in enumerate(rows,1):
-        dest=package/'video'/f'{number:02}-{r["id"]}.mp4';signature=fingerprint({'render_profile':'contain-configurable-hlg709-v3','canvas':[output_width,output_height],'row':r,'source':sources.get(r.get('source_id')),'image':images.get(r.get('image_id'))});receipt=eng/(r['id']+'.render.json')
+        order=f'{number:02}' if legacy_layout else f'{number:0{max(3,len(str(len(rows))))}}'
+        dest=package/folders['video']/f'{order}-{r["id"]}.mp4';signature=fingerprint({'render_profile':'contain-configurable-hlg709-v3','canvas':[output_width,output_height],'row':r,'source':sources.get(r.get('source_id')),'image':images.get(r.get('image_id'))});receipt=eng/(r['id']+'.render.json')
+        if r.get('image_id') and r['image_id'] not in image_ids:
+            image_id=r['image_id'];image=p/images[image_id]['path']
+            image_ids[image_id]=order
+            image_name=image_id if legacy_layout else f'{order}-{image_id}'
+            shutil.copy2(image,package/folders['images']/(image_name+image.suffix))
         if not (receipt.exists() and dest.exists() and read(receipt).get('signature')==signature and read(receipt).get('sha256')==sha(dest)):
             if r.get('image_id'):
-                im=images[r['image_id']];source=p/im['path'];args=['-loop','1','-i',source];vf=f'scale={output_width}:{output_height}:force_original_aspect_ratio=decrease,pad={output_width}:{output_height}:(ow-iw)/2:(oh-ih)/2:white,fps={fps}';shutil.copy2(source,package/'images'/(r['image_id']+source.suffix))
+                im=images[r['image_id']];source=p/im['path'];args=['-loop','1','-i',source];vf=f'scale={output_width}:{output_height}:force_original_aspect_ratio=decrease,pad={output_width}:{output_height}:(ow-iw)/2:(oh-ih)/2:white,fps={fps}'
             else:
                 source=sources[r['source_id']]['path'];args=['-threads','2','-ss',r.get('source_start_us',0)/1e6,'-i',source];vf=f"trim=duration={(r.get('source_end_us',sources[r['source_id']]['duration_us'])-r.get('source_start_us',0))/1e6},setpts=(PTS-STARTPTS)/{r.get('speed',1)},scale={output_width}:{output_height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={output_width}:{output_height}:(ow-iw)/2:(oh-ih)/2:white,setsar=1,fps={fps}"
                 color_filter=hlg_to_709_filter(source)
@@ -186,21 +240,22 @@ def build(project):
         start=round(cursor/fps*1e6);cursor+=r['frames'];visuals.append({'id':r['id'],'path':str(dest.relative_to(package)).replace('\\','/'),'start_us':start,'duration_us':round(cursor/fps*1e6)-start,'volume':0})
     total=round(cursor/fps*1e6)
     draft={'schema_version':2,'project':{'width':output_width,'height':output_height,'fps':fps},'tracks':[{'id':'picture','type':'video','segments':visuals}]}
-    for name,file in [('narration','旁白.wav'),('music','音乐.wav')]:draft['tracks'].append({'id':name,'type':'audio','segments':[{'id':name+'01','path':'audio/'+file,'start_us':0,'duration_us':total,'volume':1}]})
+    for name,file in [('narration',narration_file),('music',music_file)]:draft['tracks'].append({'id':name,'type':'audio','segments':[{'id':name+'01','path':folders['audio']+'/'+file,'start_us':0,'duration_us':total,'volume':1}]})
     caption_y=-.63 if output_height>output_width else -.85
     draft['tracks'].append({'id':'captions','type':'text','segments':[{'id':f'C{i:03}','text':c['display_text'],'start_us':c['start_ms']*1000,'duration_us':(c['end_ms']-c['start_ms'])*1000,'style':{'size':7,'align':1},'clip_settings':{'transform_y':caption_y},'border':{'color':[0,0,0],'width':20}} for i,c in enumerate(cues)]});write(package/'draft-plan.json',draft)
     timeline={'fps':fps,'total_frames':cursor,'duration_us':total,'sources':list(sources.values()),'segments':rows,'visuals':visuals,'cues':cues};write(package/'timeline.json',timeline)
-    preview=out/'完整预览.mp4';signature=fingerprint({'draft':draft,'visuals':[sha(package/v['path']) for v in visuals],'mix':sha(package/'audio/混音.wav')});pr=eng/'preview.json'
+    mix=package/folders['audio']/mix_file
+    preview=out/'完整预览.mp4';signature=fingerprint({'draft':draft,'visuals':[sha(package/v['path']) for v in visuals],'mix':sha(mix)});pr=eng/'preview.json'
     picture_signature=fingerprint({'visuals':[(v,sha(package/v['path'])) for v in visuals],'cues':cues})
     if not (pr.exists() and preview.exists() and read(pr).get('signature')==signature):
         if pr.exists() and preview.exists() and read(pr).get('picture_signature')==picture_signature:
             temp=eng/'remux.mp4'
-            ff(['-i',preview,'-i',package/'audio/混音.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-map_metadata','-1',temp])
+            ff(['-i',preview,'-i',mix,'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-map_metadata','-1',temp])
             temp.replace(preview);write(pr,{'signature':signature,'picture_signature':picture_signature})
         else:
             (eng/'concat.txt').write_text('\n'.join("file '"+(package/v['path']).as_posix()+"'" for v in visuals)+'\n',encoding='utf-8')
-            ff(['-f','concat','-safe','0','-i',eng/'concat.txt','-i',package/'audio/混音.wav','-c:v','copy','-c:a','aac','-map_metadata','-1',eng/'preview-clean.mp4'])
-            shutil.copy2(package/'subtitles/captions.srt',eng/'preview.srt')
+            ff(['-f','concat','-safe','0','-i',eng/'concat.txt','-i',mix,'-c:v','copy','-c:a','aac','-map_metadata','-1',eng/'preview-clean.mp4'])
+            shutil.copy2(caption_file,eng/'preview.srt')
             margin_v=300 if output_height>output_width else 22
             subtitle_size=14 if output_height>output_width else 20
             subprocess.run([subtitle_ffmpeg(),'-v','error','-nostdin','-y','-i','preview-clean.mp4','-vf',f"subtitles=preview.srt:force_style='FontName=Microsoft YaHei,FontSize={subtitle_size},Outline=1,MarginV={margin_v}'",'-c:v','libx264','-preset','fast','-crf','20','-threads','2','-c:a','copy','-map_metadata','-1',str(preview)],cwd=eng,check=True);write(pr,{'signature':signature,'picture_signature':picture_signature})
@@ -211,8 +266,8 @@ def build(project):
         if native.exists():raise ValueError('Draft changed: use a new project version; existing draft preserved')
         c=b.build(draft,package);app=b.app_dir();destination=b.DEFAULT_PROJECTS/plan.get('draft_name',p.name)
         b.stage(c,native,destination,None,app);receipt=read(native/'batch-receipt.json');receipt.update(backend='bundled_lyra',state='validated',native_validation=normalize_created(native,app,output_width,output_height));write(native/'batch-receipt.json',receipt);write(nr,{'identity':identity,'music_identity':music_identity})
-    deferred = os.environ.get('JY_DEFER_REGISTRATION') == '1'
-    registration={'registered':False,'reason':'restore must register the verified bundle' if deferred else 'application running'}
+    deferred = defer_registration or os.environ.get('JY_DEFER_REGISTRATION') == '1'
+    registration={'registered':False,'reason':'suite will register the verified draft' if deferred else 'application running'}
     if not deferred and not b.running():
         destination=Path(read(native/'batch-receipt.json')['destination'])
         if destination.exists():
@@ -227,8 +282,11 @@ def validate(project):
     file_result=check(generate(d,package));n=t['total_frames'];fps=t['fps']
     for v in t['visuals']:
         stream=next(s for s in probe(package/v['path'])['streams'] if s['codec_type']=='video');assert int(stream['nb_frames'])==round(v['duration_us']*fps/1e6)
-    for name in ['旁白.wav','音乐.wav','混音.wav']:
-        with wave.open(str(package/'audio'/name)) as w:assert w.getnframes()==n*48000//fps
+    numbered_audio=package/IMPORT_FOLDERS['audio']
+    audio_dir=numbered_audio if numbered_audio.is_dir() else package/'audio'
+    audio_files=tuple(f'{i:03}-{name}' for i,name in enumerate(AUDIO_FILES,1)) if audio_dir==numbered_audio else AUDIO_FILES
+    for name in audio_files:
+        with wave.open(str(audio_dir/name)) as w:assert w.getnframes()==n*48000//fps
     for c in t['cues']:assert c['display_text']==c['text'] and c['text'] and len(c['text'])<=14
     for s in t['sources']:assert sha(s['path'])==s['sha256']
     report={'file_checks':file_result,'native':native_check(p/'delivery/剪映草稿',app_dir()),'source_unchanged':True,'in_app_playback':'pending user','desktop_actions':0};write(p/'engineering/validation.json',report);return report

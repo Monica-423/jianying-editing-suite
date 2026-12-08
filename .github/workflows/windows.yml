@@ -5,6 +5,7 @@ on:
     branches: [dev, test, main]
   pull_request:
     branches: [test, main]
+    types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
 jobs:
