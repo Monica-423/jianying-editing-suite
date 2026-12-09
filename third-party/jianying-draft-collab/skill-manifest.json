@@ -84,8 +84,8 @@
       "bytes": 2352
     },
     "assets/runtime/runtime-manifest.json": {
-      "sha256": "c2ac42d0638a3e99282d5000f74136bfd224b7b48bd385d31c8082a10e7f7206",
-      "bytes": 27987
+      "sha256": "6bf704fa40d66b1425cb4ebbf10c29938ca398150e02598d017e0b96928fa13d",
+      "bytes": 28064
     },
     "assets/runtime/scripts/build_import_package.py": {
       "sha256": "638643e5cb20b5cf21b05426e354b0ceb0b035e6151d1e7cdbb1049e8166d93a",
@@ -128,8 +128,8 @@
       "bytes": 15366
     },
     "assets/runtime/scripts/native_bridge.py": {
-      "sha256": "873b315ab6f301fb28252e119b36530d1780ff7b5f1ee5d8ad34d5b2291c7ad2",
-      "bytes": 13450
+      "sha256": "7148020e4181c1c31a17c9ba5eaf12cb129f4c81611ca1405db5fce6697e5134",
+      "bytes": 13637
     },
     "assets/runtime/scripts/native_cli.mjs": {
       "sha256": "da78d0bbbcb991eac36a9f3dcdb9a3957ab8ce12e768c926b30a52489be66941",

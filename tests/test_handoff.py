@@ -2,7 +2,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
+import importlib.util
 import json
+import subprocess
 import sys
 import unittest
 import zipfile
@@ -198,6 +200,57 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual([path.name for path in sources], ["A.mp4", "z.MOV"])
         self.assertEqual(destination, folder.resolve())
         self.assertEqual(prepare_inputs([self.media], folder), ([self.media], folder.resolve()))
+
+    def test_native_bridge_transport_keeps_cwd_outside_request_tempdir(self):
+        runtime_scripts = (
+            Path(__file__).resolve().parents[1]
+            / "third-party/jianying-draft-collab/skills/jianying-draft-collab/assets/runtime/scripts"
+        )
+        pipeline_stub = SimpleNamespace(
+            read=portable.read,
+            write=lambda path, value: Path(path).write_bytes(portable.dump(value)),
+            sha=portable.sha,
+        )
+        spec = importlib.util.spec_from_file_location("_test_native_bridge", runtime_scripts / "native_bridge.py")
+        bridge = importlib.util.module_from_spec(spec)
+        explicit_cwd = self.root / "explicit-cwd"
+        explicit_cwd.mkdir()
+        local_state = self.root / "runtime-state"
+        local_module = local_state / "local" / "adapter.py"
+        local_module.parent.mkdir(parents=True)
+        local_module.write_text("# reviewed stub\n", encoding="utf-8")
+
+        with patch.dict(sys.modules, {"pipeline": pipeline_stub}), patch.object(
+            sys, "path", [str(runtime_scripts), *sys.path]
+        ):
+            spec.loader.exec_module(bridge)
+            captured = []
+
+            def fake_run(cmd, **kwargs):
+                request_path = Path(cmd[-1])
+                captured.append((request_path.parent.resolve(), portable.read(request_path)))
+                if Path(cmd[1]).name == "native_local_worker.py" or Path(cmd[2]).name == "native_local_worker.py":
+                    return subprocess.CompletedProcess(cmd, 0, b'{"native_local_result":{"ok":true}}\n', b"")
+                return subprocess.CompletedProcess(cmd, 0, b'{"err_code":0,"result":{"ok":true}}\n', b"")
+
+            bundled = {"kind": "bundled_lyra", "host": "vebun.exe", "cli": "lyra-cli.exe"}
+            local_py = {"kind": "local_python", "module": str(local_module)}
+            with patch.object(bridge.subprocess, "run", side_effect=fake_run), patch.object(
+                bridge.runtime, "state_root", return_value=local_state
+            ):
+                bridge.transport(self.root / "app", ["draft", "extract"], bundled)
+                bridge.transport(self.root / "app", ["draft", "extract"], bundled, cwd=explicit_cwd)
+                bridge.transport(self.root / "app", ["draft", "extract"], local_py)
+                bridge.transport(self.root / "app", ["draft", "extract"], local_py, cwd=explicit_cwd)
+
+        self.assertEqual(len(captured), 4)
+        for index in (0, 2):
+            temp_dir, payload = captured[index]
+            self.assertEqual(Path(payload["cwd"]).resolve(), bridge.ROOT.resolve())
+            self.assertNotEqual(Path(payload["cwd"]).resolve(), temp_dir)
+        for index in (1, 3):
+            _, payload = captured[index]
+            self.assertEqual(Path(payload["cwd"]).resolve(), explicit_cwd.resolve())
 
 
 if __name__ == "__main__":
