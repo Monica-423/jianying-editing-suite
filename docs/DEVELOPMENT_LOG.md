@@ -2,6 +2,20 @@
 
 本文件按时间顺序汇总本仓库的里程碑变更、分支/发布身份、实测验证结果与已知范围，供维护者与 Agent 快速接续上下文。
 
+## 2026-12-09 · v0.1.2 Windows 首装修复、首页草稿验收与静态产品发布页
+
+### 交付内容
+
+- **剪映原生桥接 Windows 目录占用修复与 CI 护栏**：将 `third-party/jianying-draft-collab/.../scripts/native_bridge.py` 的默认子进程工作目录改为运行时根目录 `ROOT`（显式传入 `cwd` 保持原样），消除 Windows 原生子进程占用临时请求目录导致的清理共享冲突；同步更新 `runtime-manifest.json`（含旧版 `previous_sha256`）、`skill-manifest.json` 与 `THIRD_PARTY.md`，并在顶层 `tests/test_handoff.py` 新增标准库级 `native_bridge.transport` 工作目录回归测试接入 Windows CI。
+- **Windows 新设备冷启动清单与首页草稿验收**：完善 `INSTALL_PROMPT.md`、`README.md`、`docs/AI_AGENT_GUIDE.md` 与 `VERIFICATION.md`，补充短英文路径、下载续传、剪映首页四轨草稿导入播放验收，以及在安装清单、README 与产品发布页注明首次冷启动安装约需 20M 累计 token（建议选用合适模型或预留充足额度，支持分段续装）。
+- **零依赖静态产品发布页与 GitHub Pages 自动部署**：新增 `site/`（纯黑白极简、移动端优先的一句话接入器、四轨可编辑草稿交互预览与 9 技能入口）、`.github/workflows/pages.yml` 与 `tests/test_site.py`，并将 `scripts/release.py` 升版至 `0.1.2`。
+
+### 验证范围
+
+- 顶层 23 项单元测试、上游 `test_native_bridge.py` 20 项测试、`site/app.js` 语法检查与 `scripts/release.py`（161 个受管文件）哈希校验均通过；Windows 11 x64 + 剪映专业版 11.9.3.14945 新设备冷启动与首页播放实测记录见 [VERIFICATION.md](../VERIFICATION.md)。
+
+---
+
 ## 2026-12-08 · v0.1.1 文档体系、AI-Native 入口与多端部署升级
 
 ### 交付内容
