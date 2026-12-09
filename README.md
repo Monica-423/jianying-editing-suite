@@ -12,7 +12,7 @@
 
 > 请从 https://github.com/Monica-423/jianying-editing-suite 获取剪映剪辑技能套件，按 INSTALL_PROMPT.md 部署并挂载到当前 Agent。用合成素材验收，导入测试草稿并在剪映专业版首页确认可见、可打开、可播放。汇报各项结果和待配置项。
 
-完整执行步骤见 [安装与接入清单](INSTALL_PROMPT.md)。
+完整执行步骤见 [安装与接入清单](INSTALL_PROMPT.md)。首次由 AI Agent 全程冷启动安装与验收大约需要 20M 累计 token（含缓存输入；实测分项见 [实测记录](VERIFICATION.md#新设备冷启动实测) 与 [Agent 额度](INSTALL_PROMPT.md#agent-额度)），建议选择合适的模型进行首次配置或预留充足额度，也可按安装清单分段续装。
 
 ### 日常调用
 
@@ -76,7 +76,7 @@ flowchart TD
 
 ## 部署与多端挂载
 
-准备 Windows 11 x64、本机剪映专业版、PowerShell 7、Python 3.11+ 和 Git。在开发仓库根执行以下命令（`--ref` 可指定分支或提交哈希）：
+准备 Windows 11 x64、本机剪映专业版、PowerShell 7、Python 3.11+ 和 Git。下面以默认部署目录 `$HOME\jianying-editing-suite` 为例，可按需替换为任意可写短英文路径（如 `D:\JES\app`）。在开发仓库根执行以下命令（`--ref` 可指定分支或提交哈希）：
 
 ```powershell
 $deploy = Join-Path $HOME 'jianying-editing-suite'

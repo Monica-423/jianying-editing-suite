@@ -1,5 +1,18 @@
 # 发布验收记录
 
+## v0.1.2 增量验证
+
+本版本合入 GitHub Pages 零依赖静态产品发布页、Windows 原生桥接默认工作目录修复（消除临时请求目录共享冲突）、新设备冷启动与剪映首页草稿验收流程，以及首次安装约需 20M 累计 token 的额度提示。
+
+| 检查 | 结果 |
+| --- | --- |
+| 顶层单元测试 | 23 项全部通过（`test_handoff.py` 10 项、`test_deploy.py` 7 项、`test_site.py` 4 项、`test_analysis.py` 2 项），含 `native_bridge.transport` 默认工作目录脱离临时请求目录与显式 `cwd` 保持的回归校验，以及静态站点资源完整性检查。 |
+| 上游原生桥接回归 | `test_native_bridge.py` 20 项通过；PR #14 阶段隔离运行时 92 项测试中 89 项通过、3 项跳过。 |
+| 静态页与发行归档 | `node --check site/app.js` 语法通过；`scripts/release.py` 构建 `jianying-editing-suite-v0.1.2-source.zip` 与 `SHA256SUMS.txt`，校验 161 个受管文件与上游锁定清单哈希一致。 |
+| Windows CI、Pages 与发布核验 | 经 `dev -> test -> main` PR 触发 `windows-2025` runner 执行单元测试与发行归档检查，主分支自动完成 GitHub Pages 部署；GitHub Release 下载件与 `SHA256SUMS.txt` 逐字节核对记录在 `v0.1.2` Release 说明中。 |
+
+---
+
 ## 新设备冷启动实测
 
 在 Windows 11 x64 和剪映专业版 11.9.3.14945 上，从上游提交 `2615c93` 开始安装。工作区采用短英文路径 `D:\JES\app`。锁定归档通过 SHA-256 校验，发生下载中断后复用已验证缓存继续安装。
