@@ -1,5 +1,7 @@
 # Agent 双轨指南
 
+[English](AI_AGENT_GUIDE.en.md)
+
 本指南分为两条工作轨道：前半部分面向**执行剪辑与草稿任务的 Agent**，后半部分面向**接手维护与发布本仓库的 Agent**。
 
 ---

@@ -11,7 +11,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PATHS = (
-    "AGENTS.md", "README.md", "INSTALL_PROMPT.md", "VERIFICATION.md",
+    "AGENTS.md", "AGENTS.en.md", "README.md", "README.en.md",
+    "INSTALL_PROMPT.md", "INSTALL_PROMPT.en.md", "VERIFICATION.md",
     "LICENSE", "NOTICE", "THIRD_PARTY.md", ".gitattributes", ".gitignore", ".github",
     "docs", "examples", "scripts", "skills", "src", "tests", "third-party",
 )

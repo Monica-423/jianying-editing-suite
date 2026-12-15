@@ -1,5 +1,7 @@
 # 一句话接入与安装清单
 
+[English](INSTALL_PROMPT.en.md)
+
 本文件同时提供面向用户的复制即用提示词，以及面向 AI Agent（Antigravity、Codex、Claude Code、Cursor、OpenCode、WorkBuddy 等）的确定性部署执行步骤。
 
 ## 给 AI Agent 的一句话
