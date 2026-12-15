@@ -1,5 +1,7 @@
 # 架构说明
 
+[English](ARCHITECTURE.en.md)
+
 ## 运行时边界
 
 本仓库由套件编排层、多端部署与发行脚本、9 个 Agent Skills、顶层测试、合成样例，以及哈希锁定的上游运行时快照组成。上游运行时固定存放在 `third-party/jianying-draft-collab/skills/jianying-draft-collab/`，受内部的 `runtime-manifest.json` 与外层的 `skill-manifest.json` 双重完整性校验。

@@ -1,5 +1,7 @@
 # 剪映剪辑技能套件
 
+[English](README.en.md)
+
 面向 Windows 11 x64 的剪映专业版全链路编辑技能套件。可一站式完成素材准备、视频与原声理解、旁白字幕制作、原创配乐混音、视觉素材核验、编号素材包交付、可编辑剪映草稿构建、首页登记及跨路径草稿导入，也可按需单独调用任一专项技能。
 
 [产品发布页](https://monica-423.github.io/jianying-editing-suite/) · [一句话接入](INSTALL_PROMPT.md) · [Agent 双轨指南](docs/AI_AGENT_GUIDE.md) · [仓库维护入口](AGENTS.md) · [架构说明](docs/ARCHITECTURE.md) · [开发指南](docs/DEVELOPMENT.md) · [开发记录](docs/DEVELOPMENT_LOG.md) · [验收记录](VERIFICATION.md)
@@ -12,7 +14,7 @@
 
 > 请从 https://github.com/Monica-423/jianying-editing-suite 获取剪映剪辑技能套件，按 INSTALL_PROMPT.md 部署并挂载到当前 Agent。用合成素材验收，导入测试草稿并在剪映专业版首页确认可见、可打开、可播放。汇报各项结果和待配置项。
 
-完整执行步骤见 [安装与接入清单](INSTALL_PROMPT.md)。首次由 AI Agent 全程冷启动安装与验收大约需要 20M 累计 token（含缓存输入；实测分项见 [实测记录](VERIFICATION.md#新设备冷启动实测) 与 [Agent 额度](INSTALL_PROMPT.md#agent-额度)），建议选择合适的模型进行首次配置或预留充足额度，也可按安装清单分段续装。
+完整执行步骤见 [安装与接入清单](INSTALL_PROMPT.md)。首次安装需要下载锁定运行时并完成剪映原生草稿验收，可按清单分段执行并保留同一工作区续装。
 
 ### 日常调用
 
@@ -48,7 +50,7 @@
 
 ## 工作区与端到端流程
 
-套件将代码仓库与运行数据分离为两个独立目录：
+产品源码仓库用于开发、调试、验收与发行。产品部署工作区用于固定版本运行和保存任务数据。注册并运行 ASC 套件的工作区由 ASC 自身维护流程管理，和这两个产品目录分别维护。
 
 | 目录 | 职责 |
 | --- | --- |
