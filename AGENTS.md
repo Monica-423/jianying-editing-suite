@@ -30,6 +30,7 @@ python -B scripts/release.py <空输出目录>
 - **公开边界**：Git 仅跟踪公开源码、文档与合成样例；`.env`、`.local/`、`private/`、`out/`、真实用户素材与草稿统一留在本地忽略目录。
 - **任务与交付流**：源素材副本与中间产物留在工作区 `private/jobs/<任务名>/`，成品回传原始输入目录的 `剪映交付/<任务名>/`；草稿迁移先保全原稿并在隔离路径完成原生读回验证。
 - **清单双同步**：增删公开文件或文档时，同步更新 `scripts/deploy.py` 的 `PUBLIC_PATHS` 与 `scripts/release.py` 的 `PUBLIC`；修改 `third-party/` 受管文件时，同步更新 `runtime-manifest.json` 与 `skill-manifest.json` 的摘要、字节数及 `THIRD_PARTY.md` 来源说明，并执行运行时回归测试。
+- **ASC 2.0 套件快照**：九个 Jianying ASC 套件以注册工作区的 `registry.json` 为来源，提交并通过各自 `audit` 后运行 `scripts/sync_asc_suites.py --workspace-root <ASC工作区>` 更新 `asc/`。产品源码发行 ZIP 包含完整 ASC 源码快照。产品用户部署与 ASC 套件注册部署使用各自入口，维护步骤见 `docs/ASC_MAINTENANCE.md`。
 
 ## 分支与发布流
 
