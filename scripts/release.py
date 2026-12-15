@@ -10,12 +10,13 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = "third-party/jianying-draft-collab/"
 SKILL = VENDOR + "skills/jianying-draft-collab/"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 PUBLIC = {
     "README.md", "INSTALL_PROMPT.md", "AGENTS.md", "VERIFICATION.md", "LICENSE", "NOTICE",
     "THIRD_PARTY.md", ".gitattributes", ".gitignore", ".github/workflows/windows.yml", "scripts/run.ps1",
     "scripts/setup.ps1", "scripts/release.py", "scripts/deploy.py", "src/suite.py", "src/portable.py", "src/analyze.py",
     "docs/ARCHITECTURE.md", "docs/DEVELOPMENT.md", "docs/AI_AGENT_GUIDE.md", "docs/DEVELOPMENT_LOG.md",
+    "docs/ASC_MAINTENANCE.md", "asc/README.md", "asc/manifest.json", "scripts/sync_asc_suites.py",
     "examples/production-plan.json", "examples/visual-assets.json", "tests/test_handoff.py", "tests/test_deploy.py", "tests/test_analysis.py",
     "skills/jianying-editing-suite/SKILL.md", "skills/jianying-media-prepare/SKILL.md",
     "skills/jianying-media-analysis/SKILL.md", "skills/jianying-voice-captions/SKILL.md",
@@ -37,7 +38,27 @@ def files():
             raise ValueError(f"Vendored source changed: {path}")
     vendor_files = {SKILL + name for name in manifest["files"]}
     vendor_files |= {VENDOR + name for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "install.ps1", "skill-manifest.json")}
-    public = sorted(PUBLIC | vendor_files)
+    asc_manifest_path = ROOT / "asc/manifest.json"
+    asc_manifest = json.loads(asc_manifest_path.read_bytes())
+    if asc_manifest.get("protocol") != "ASC 2.0" or len(asc_manifest.get("suites", [])) != 9:
+        raise ValueError("ASC manifest must describe nine ASC 2.0 suites")
+    asc_files = set()
+    for suite in asc_manifest["suites"]:
+        rel = Path(suite["path"])
+        if rel.is_absolute() or ".." in rel.parts or rel.parts[:1] != ("suites",):
+            raise ValueError(f"Unsafe ASC suite path: {suite['path']}")
+        suite_root = ROOT / "asc" / rel
+        if not suite_root.is_dir():
+            raise ValueError(f"Missing ASC suite snapshot: {suite['name']}")
+        source = json.loads((suite_root / "asc-source.json").read_bytes())
+        if source.get("name") != suite["name"] or source.get("revision") != suite["revision"]:
+            raise ValueError(f"ASC suite revision mismatch: {suite['name']}")
+        asc_files.update(path.relative_to(ROOT).as_posix() for path in suite_root.rglob("*") if path.is_file())
+        if not (suite_root / "asc.mjs").is_file() or not (suite_root / "domain/adapter.mjs").is_file():
+            raise ValueError(f"Incomplete ASC suite snapshot: {suite['name']}")
+    if len({suite["name"] for suite in asc_manifest["suites"]}) != 9:
+        raise ValueError("ASC manifest suite names must be unique")
+    public = sorted(PUBLIC | vendor_files | asc_files)
     for name in public:
         path = ROOT / name
         if not path.is_file() or path.resolve() != path or not path.is_relative_to(ROOT):

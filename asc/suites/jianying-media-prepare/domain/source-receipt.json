@@ -1,0 +1,11 @@
+{
+  "name": "jianying-media-prepare",
+  "source": "D:\\jianying-editing-suite\\releases\\68c0d34dac387a779ce7cd34553c89001ea7dcf8\\skills\\jianying-media-prepare",
+  "files": [
+    {
+      "path": "reference/SKILL.md",
+      "sha256": "07d6527b8d2e89e73d6e3c84fa6246c8ab888f2395dccb6dba03e60892a068fb",
+      "bytes": 1196
+    }
+  ]
+}

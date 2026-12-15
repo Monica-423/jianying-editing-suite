@@ -44,7 +44,7 @@
 | --- | --- | --- |
 | 终端用户 | [INSTALL_PROMPT.md](INSTALL_PROMPT.md) | 复制一句提示词完成安装、验收与日常剪辑调用 |
 | 使用型 Agent | [docs/AI_AGENT_GUIDE.md](docs/AI_AGENT_GUIDE.md#面向使用型-agent) | 任务路由、工作区定位、`run.ps1` 契约与状态回执说明 |
-| 维护型 Agent / 开发者 | [AGENTS.md](AGENTS.md) · [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 源码主权、测试矩阵、多端部署调试、上游清单同步与发布晋级 |
+| 维护型 Agent / 开发者 | [AGENTS.md](AGENTS.md) · [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [ASC 2.0 维护](docs/ASC_MAINTENANCE.md) | 源码主权、九个 ASC 套件快照、测试矩阵、多端部署调试与发布晋级 |
 
 ## 工作区与端到端流程
 
