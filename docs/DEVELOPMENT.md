@@ -1,5 +1,7 @@
 # 开发指南
 
+[English](DEVELOPMENT.en.md)
+
 ## 开发环境与工作区模式
 
 支持的宿主环境为 Windows 11 x64，需准备 PowerShell 7、Python 3.11+、Git，以及用于原生草稿校验的剪映专业版。

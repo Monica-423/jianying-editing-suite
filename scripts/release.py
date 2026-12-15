@@ -12,11 +12,13 @@ VENDOR = "third-party/jianying-draft-collab/"
 SKILL = VENDOR + "skills/jianying-draft-collab/"
 VERSION = "0.1.3"
 PUBLIC = {
-    "README.md", "INSTALL_PROMPT.md", "AGENTS.md", "VERIFICATION.md", "LICENSE", "NOTICE",
+    "README.md", "README.en.md", "INSTALL_PROMPT.md", "INSTALL_PROMPT.en.md",
+    "AGENTS.md", "AGENTS.en.md", "VERIFICATION.md", "LICENSE", "NOTICE",
     "THIRD_PARTY.md", ".gitattributes", ".gitignore", ".github/workflows/windows.yml", "scripts/run.ps1",
     "scripts/setup.ps1", "scripts/release.py", "scripts/deploy.py", "src/suite.py", "src/portable.py", "src/analyze.py",
-    "docs/ARCHITECTURE.md", "docs/DEVELOPMENT.md", "docs/AI_AGENT_GUIDE.md", "docs/DEVELOPMENT_LOG.md",
-    "docs/ASC_MAINTENANCE.md", "asc/README.md", "asc/manifest.json", "scripts/sync_asc_suites.py",
+    "docs/ARCHITECTURE.md", "docs/ARCHITECTURE.en.md", "docs/DEVELOPMENT.md", "docs/DEVELOPMENT.en.md",
+    "docs/AI_AGENT_GUIDE.md", "docs/AI_AGENT_GUIDE.en.md", "docs/DEVELOPMENT_LOG.md",
+    "docs/ASC_MAINTENANCE.md", "docs/ASC_MAINTENANCE.en.md", "asc/README.md", "asc/manifest.json", "scripts/sync_asc_suites.py",
     "examples/production-plan.json", "examples/visual-assets.json", "tests/test_handoff.py", "tests/test_deploy.py", "tests/test_analysis.py",
     "skills/jianying-editing-suite/SKILL.md", "skills/jianying-media-prepare/SKILL.md",
     "skills/jianying-media-analysis/SKILL.md", "skills/jianying-voice-captions/SKILL.md",
