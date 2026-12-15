@@ -1,0 +1,11 @@
+{
+  "name": "jianying-voice-captions",
+  "source": "D:\\jianying-editing-suite\\releases\\68c0d34dac387a779ce7cd34553c89001ea7dcf8\\skills\\jianying-voice-captions",
+  "files": [
+    {
+      "path": "reference/SKILL.md",
+      "sha256": "58bd4c2c3e504228058bc54a9d3f6b90a7cb424604558fd63c2b3d0ff7188087",
+      "bytes": 1205
+    }
+  ]
+}

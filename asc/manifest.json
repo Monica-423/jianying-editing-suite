@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "protocol": "ASC 2.0",
+  "source_workspace": "EveOfRSI/workspace-showcase",
+  "source_registry_revision": "0012f1359b6912a0545fac1e0caa18fac57c0c12",
+  "suites": [
+    {
+      "name": "jianying-draft-build",
+      "path": "suites/jianying-draft-build",
+      "revision": "31f98ddfd423959f45fb282addbcdb89a20f860e"
+    },
+    {
+      "name": "jianying-draft-import",
+      "path": "suites/jianying-draft-import",
+      "revision": "b53a4f9eaf4b830379b6be3259c31222ac65c73a"
+    },
+    {
+      "name": "jianying-draft-transfer",
+      "path": "suites/jianying-draft-transfer",
+      "revision": "9b0bcb95b7985d6ebce3260294b9b8316fc45289"
+    },
+    {
+      "name": "jianying-editing-suite",
+      "path": "suites/jianying-editing-suite",
+      "revision": "afd66f3b1897a9c38fea33d4a5d0e132507541a6"
+    },
+    {
+      "name": "jianying-media-analysis",
+      "path": "suites/jianying-media-analysis",
+      "revision": "d53797baa08cbb95ff62ba42885373aeda7cf7a7"
+    },
+    {
+      "name": "jianying-media-prepare",
+      "path": "suites/jianying-media-prepare",
+      "revision": "794e3981689d97539e9b53c050521ba1b2563656"
+    },
+    {
+      "name": "jianying-music",
+      "path": "suites/jianying-music",
+      "revision": "2d8a85ea989ed4a495dffc0e090999776121c01e"
+    },
+    {
+      "name": "jianying-visual-assets",
+      "path": "suites/jianying-visual-assets",
+      "revision": "f7b2c0a15928a887a3dc2a37c65d1edab3bbacf8"
+    },
+    {
+      "name": "jianying-voice-captions",
+      "path": "suites/jianying-voice-captions",
+      "revision": "ad2be3e8952d7786e9fbda8552d179012227b514"
+    }
+  ]
+}
