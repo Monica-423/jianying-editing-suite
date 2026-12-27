@@ -1,5 +1,15 @@
 # 发布验收记录
 
+## v0.1.4 增量验证（Windows 剪映专业版 12.1.0.15067 适配）
+
+本版本同步本地 `jianying-draft-collab` 针对 Windows AMD64 **剪映专业版 `12.1.0.15067`** 的完整适配与首页登记加固：
+- 在 `native-runtime-profiles.json` 中新增 `12.1.0.15067` 指纹档案（绑定安装自带 `bun.exe` 宿主与 5 个核心可执行/动态库 SHA-256），同时保持旧版 `11.7.0.14652` / `11.9.3.14945` 的 `vebun.exe` 兼容与 `JY_APP_OVERRIDE` 进程级覆写。
+- 修复中文 Windows 环境下 `tasklist` 控制台代码页输出导致的解码异常（改为字节匹配 `b'jianyingpro.exe'`）。
+- 强化 `draft_backend.install`：增加 `draft_id` 唯一性检查、写入 `draft_root_path` / `tm_draft_create` / `tm_draft_modified` / `draft_is_invisible` / `draft_cover`，并在写回 `root_meta_info.json` 后执行逐条回读校验与原索引备份留证。
+- 实测 2026-12-27 已在 Windows AMD64 剪映专业版 `12.1.0.15067` 完成新草稿再封装、原生读回、首页登记与客户端首页可见性验收。
+
+---
+
 ## v0.1.2 增量验证
 
 本版本合入 GitHub Pages 零依赖静态产品发布页、Windows 原生桥接默认工作目录修复（消除临时请求目录共享冲突）、新设备冷启动与剪映首页草稿验收流程，以及首次安装约需 20M 累计 token 的额度提示。

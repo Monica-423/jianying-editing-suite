@@ -17,7 +17,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = 1
-CORE_FILES = ('JianyingPro.exe', 'vebun.exe', 'lyra-cli.exe', 'lyra_cli_client.dll', 'videoeditor.dll')
+CORE_FILES = ('JianyingPro.exe', 'vebun.exe', 'bun.exe', 'lyra-cli.exe', 'lyra_cli_client.dll', 'videoeditor.dll')
 BASIC_CAPABILITIES = ('read', 'create', 'add_video', 'add_audio', 'add_text', 'text_content',
                       'text_style', 'audio_volume', 'video_volume', 'segment_move',
                       'time_range', 'segment_remove', 'blueprint')
@@ -211,7 +211,9 @@ def descriptor_for(identity, descriptor_path=None):
         elif descriptor.get('kind') != 'bundled_lyra':
             raise NativePreflightError('Unknown local adapter kind')
     else:
-        descriptor = {'id': 'bundled_lyra', 'kind': 'bundled_lyra', 'host': 'vebun.exe', 'cli': 'lyra-cli.exe'}
+        profile = known_profile(identity) or {}
+        host = profile.get('host', 'vebun.exe')
+        descriptor = {'id': 'bundled_lyra', 'kind': 'bundled_lyra', 'host': host, 'cli': 'lyra-cli.exe'}
     for field in ['host', 'cli']:
         if field not in descriptor:
             continue
@@ -246,7 +248,7 @@ def doctor_report(app=None, required=None):
         capabilities = receipt.get('capabilities', {}) if receipt else {}
         missing = [name for name in required if capabilities.get(name) != 'passed']
         known = known_profile(identity)
-        return {'status': 'ready' if not missing else 'needs_probe' if known or all(name in identity['files'] for name in CORE_FILES[1:]) else 'needs_local_adapter',
+        return {'status': 'ready' if not missing else 'needs_probe' if known or all(name in identity['files'] for name in CORE_FILES[1:] if name != 'bun.exe') else 'needs_local_adapter',
                 'identity': identity, 'selected_by': reason, 'known_profile': known.get('version') if known else None,
                 'capabilities': capabilities, 'required': required, 'missing': missing,
                 'evidence': receipt.get('evidence') if receipt else None,

@@ -44,3 +44,11 @@ draft doctor 只读输出 ready、needs_probe、needs_local_adapter 或 failed�
 一轮安装清点，最多三条有证据的候选；每条初测失败后，最多针对明确原因修正复测一次。帮助进程 15 秒，原生读写进程 60 秒，一次探测总计最多 30 分钟。相同宿主／权限拒绝不重复撞接口。超过边界，保留失败阶段和已通过能力，停止该能力；任务所需能力未全部通过前，保持预检状态，不先提交收费制作请求。
 
 通过后缓存于接收者本机，不要求维护者逐版本发布白名单。新版本是否可用取决于实际验证；安装、本机测试、同机重定位、干净系统和应用内播放分别报告。
+
+## Windows 12.1.0.15067
+
+2026-12-27 实测 AMD64。安装自带 bun.exe 经内置 native_cli.mjs 调用 lyra-cli.exe。直接启动 lyra-cli.exe 会报告 unauthorized host process，把 Windows 可执行文件当作 JavaScript 传给 bun 也不会运行。使用套件入口，保留宿主校验。11.7.0.14652 继续用 vebun.exe。
+
+当前发行包核对 12.1 的 JianyingPro.exe、bun.exe、lyra-cli.exe、lyra_cli_client.dll 和 videoeditor.dll 指纹。命中只选择宿主，仍要本机隔离验收。执行 draft doctor 后，若显示 needs_probe，运行 draft probe --output NEW_PRIVATE_DIR，再复查 doctor 的版本、状态、所需能力。仅有同名文件或版本号不表示兼容。指纹不符时走上面的本机适配流程。新版本回执和私有媒体不随包分发。
+
+[首页登记与验收](draft.md#首页登记与验收)另有进程、备份和索引复核要求。

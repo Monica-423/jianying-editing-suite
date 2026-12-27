@@ -175,7 +175,9 @@ def stage(content,output,destination,source=None,app=None):
 def running():
     if sys.platform!='win32':return False
     import subprocess
-    return 'JianyingPro.exe' in subprocess.check_output(['tasklist','/FI','IMAGENAME eq JianyingPro.exe'],text=True)
+    # Localized tasklist messages use the console code page, not Python's UTF-8 mode.
+    raw=subprocess.check_output(['tasklist','/FI','IMAGENAME eq JianyingPro.exe'])
+    return b'jianyingpro.exe' in raw.lower()
 def install(stage_path,projects,app=None):
     if running():raise ValueError('Save work and exit Jianying before installing a new draft')
     stage_path=Path(stage_path).resolve();projects=Path(projects).resolve()
@@ -193,8 +195,15 @@ def install(stage_path,projects,app=None):
     else:
         c=load(stage_path,app);validate(c)
     meta=decode((stage_path/'draft_meta_info.json').read_bytes(),app)
+    if not meta.get('draft_id') or any(x.get('draft_id')==meta['draft_id'] for x in value['all_draft_store']):
+        raise ValueError('Missing or duplicate project identity')
     entry=copy.deepcopy(value['all_draft_store'][0]) if value['all_draft_store'] else {}
     entry.update(meta);entry['draft_fold_path']=str(dest).replace('\\','/');entry['draft_json_file']=str(dest/'draft_content.json').replace('\\','/')
+    now=time.time_ns()//1000
+    entry.update(draft_root_path=projects.as_posix(),tm_draft_create=meta.get('tm_draft_create') or now,
+                 tm_draft_modified=now,draft_is_invisible=False,tm_draft_removed=0)
+    if (stage_path/'draft_cover.jpg').is_file():
+        entry['draft_cover']=(dest/'draft_cover.jpg').as_posix()
     ledger=stage_path.parent/(stage_path.name+'.transaction.json')
     write(ledger,{'state':'prepared','destination':str(dest),'index_sha256':sha(index)})
     shutil.copytree(stage_path,dest)
@@ -210,6 +219,9 @@ def install(stage_path,projects,app=None):
     value['all_draft_store'].append(entry)
     backup=stage_path.parent/(stage_path.name+'.root-meta.backup.json');backup.write_bytes(original)
     write(index,value)
+    stored=read(index)['all_draft_store']
+    if stored != value['all_draft_store'] or sum(x.get('draft_id')==entry['draft_id'] for x in stored)!=1:
+        raise ValueError('Registration readback mismatch; retain backup and inspect before retry')
     write(ledger,{'state':'registered','destination':str(dest),'index_sha256':sha(index)})
     return {'registered':True,'destination':str(dest),'in_app_validation':'not_performed'}
 def main():

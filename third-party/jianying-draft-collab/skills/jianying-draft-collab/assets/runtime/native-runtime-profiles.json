@@ -8,6 +8,17 @@
         "lyra_cli_client.dll": "b5970d4d8735cc6e9c89566f6e32f653712f2edd9a4b753790dda44c551e7f3c",
         "videoeditor.dll": "737782e01257b875eedba5f67a8c955eb7ab32c5aa96b6f9bf8286903438c923"
       }
+    },
+    {
+      "version": "12.1.0.15067",
+      "host": "bun.exe",
+      "files": {
+        "JianyingPro.exe": "226c328e56c9e30a298049cd39853e5904035e0019648c760b24f8f64b201669",
+        "bun.exe": "2d126f944c2febefa83bc8a21163c74db366153ed0ecf9c77737668f93f77331",
+        "lyra-cli.exe": "5909a095cafff6f2b3c55b0275cdac0d16fc5364766cb55e589f4f594fbbe534",
+        "lyra_cli_client.dll": "3651728e29ee5a8f27a8a2d9b7dbcfd0afa052f7dde6ff9cd7af4c164c6ecf5f",
+        "videoeditor.dll": "8b019ad4219b47d3e61fcfeccaf5dda2a14d1f71911327cd8a6463062dcfe30f"
+      }
     }
   ]
 }

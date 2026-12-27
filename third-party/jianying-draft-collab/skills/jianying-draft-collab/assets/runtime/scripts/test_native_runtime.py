@@ -33,6 +33,69 @@ class DeviceNativeTests(unittest.TestCase):
         r.write(r.state_root()/identity['fingerprint']/'receipt.json',receipt)
         return identity,receipt
 
+    def test_bun_is_profile_bound_and_receipt_is_device_bound(self):
+        app=self.app('12.1.0.15067')
+        (app/'vebun.exe').unlink()
+        identity=r.inventory(app)
+        with self.assertRaises(r.NativePreflightError):
+            r.descriptor_for(identity)
+        r.write(self.root/'native-runtime-profiles.json',{'profiles':[{'version':app.name,
+            'host':'bun.exe','files':{k:v['sha256'] for k,v in identity['files'].items()}}]})
+        self.assertEqual(r.descriptor_for(identity)['host'],'bun.exe')
+        self.assertEqual(r.doctor_report(app)['status'],'needs_probe')
+        self.accepted(app)
+        self.assertEqual(r.doctor_report(app)['status'],'ready')
+        (app/'bun.exe').write_bytes(b'changed')
+        self.assertEqual(r.doctor_report(app)['status'],'needs_local_adapter')
+
+    def test_old_vebun_without_bun(self):
+        app=self.app('11.7.0.14652')
+        (app/'bun.exe').unlink()
+        self.assertEqual(r.descriptor_for(r.inventory(app))['host'],'vebun.exe')
+        self.assertEqual(r.doctor_report(app)['status'],'needs_probe')
+
+    def test_isolated_registration_preserves_index_and_blocks_duplicate(self):
+        import draft_backend as d
+        stage=self.root/'stage';stage.mkdir()
+        projects=self.root/'projects';projects.mkdir()
+        index=projects/'root_meta_info.json'
+        old={'draft_id':'old','draft_name':'kept','tm_draft_modified':1}
+        r.write(index,{'all_draft_store':[old],'draft_ids':2})
+        original=index.read_bytes()
+        dest=projects/'新草稿'
+        r.write(stage/'batch-receipt.json',{'destination':str(dest),'backend':'bundled_lyra','state':'validated'})
+        r.write(stage/'draft_meta_info.json',{'draft_id':'new','draft_name':dest.name,'tm_duration':29000000})
+        (stage/'draft_cover.jpg').write_bytes(b'cover')
+        with patch.object(d,'running',return_value=True),self.assertRaisesRegex(ValueError,'exit Jianying'):
+            d.install(stage,projects,self.root)
+        self.assertEqual(index.read_bytes(),original)
+        with patch.object(d,'running',return_value=False),patch.object(n,'validate') as verify:
+            self.assertTrue(d.install(stage,projects,self.root)['registered'])
+            verify.assert_called_once()
+            entries=r.read(index)['all_draft_store']
+            self.assertEqual(entries[0],old)
+            self.assertEqual(len(entries),2)
+            self.assertEqual(entries[1]['draft_cover'],(dest/'draft_cover.jpg').as_posix())
+            self.assertFalse(entries[1]['draft_is_invisible'])
+            self.assertGreater(entries[1]['tm_draft_modified'],1)
+            self.assertEqual((self.root/'stage.root-meta.backup.json').read_bytes(),original)
+            r.write(stage/'batch-receipt.json',{'destination':str(projects/'other'),'backend':'bundled_lyra','state':'validated'})
+            with self.assertRaisesRegex(ValueError,'duplicate project identity'):
+                d.install(stage,projects,self.root)
+            self.assertFalse((projects/'other').exists())
+            self.assertEqual(r.read(index)['all_draft_store'],entries)
+
+    def test_localized_tasklist(self):
+        import draft_backend as d
+        with patch.object(d.sys,'platform','win32'),patch.object(subprocess,'check_output') as call:
+            call.return_value='信息: 没有运行的任务'.encode('gbk')
+            self.assertFalse(d.running())
+            self.assertFalse(call.call_args.kwargs.get('text'))
+            call.return_value=b'JianyingPro.exe   1234'
+            self.assertTrue(d.running())
+            call.side_effect=subprocess.CalledProcessError(1,'tasklist')
+            with self.assertRaises(subprocess.CalledProcessError):d.running()
+
     def test_unknown_version_can_be_verified_without_shipped_whitelist(self):
         app=self.app('99.1.2.3');self.accepted(app)
         self.assertEqual(r.doctor_report(app)['status'],'ready')
