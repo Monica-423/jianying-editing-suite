@@ -65,7 +65,7 @@ The maintained promotion path is `dev` → `test` → `main`. Develop on `dev`, 
 
 ## Platform and known limits
 
-- Windows 11 x64, Jianying Pro, and user-provided media are required for native editing and home-screen checks.
+- Windows 11 x64, Jianying Pro (verified on `11.9.3.14945` and **`12.1.0.15067`** with `bun.exe` host binding and localized Windows process/index verification), and user-provided media are required for native editing and home-screen checks.
 - Registering a draft on the Jianying home screen requires Jianying Pro to be closed while the local index is updated.
 - Repackaging drafts manually edited and saved in Jianying Pro 11.9.3.14945 can change subtitle outlines or layout. Review the current [verification record](VERIFICATION.md) before transferring such drafts.
 

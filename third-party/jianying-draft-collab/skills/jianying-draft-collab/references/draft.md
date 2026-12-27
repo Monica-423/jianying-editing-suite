@@ -43,3 +43,14 @@ native_actions 只接受声明的 typed 命令：文本内容／样式、添加�
 ## 图页替换
 
 列出直接图片段和已编入视频的静态页区间。新增图页按 [image-generation.md](image-generation.md) 使用 Chrome ChatGPT“创建图片”，记录原图、来源与 usage。图像来源审计通过后，在新版本副本更新引用；未改变的配音、字幕和实拍继续复用。
+
+## 首页登记与验收
+
+2026-12-27 在 Windows AMD64 剪映专业版 12.1.0.15067 验证。交付独立工程目录时止于验证。用户要求在本机剪映首页使用时，继续执行登记与首页检查。
+
+1. 先执行 draft doctor。确认设备和所需能力有匹配回执。新装、升级或脚本变动后按 [兼容说明](compatibility.md) 在全新私有目录 probe。不要把上一版本缺少 vebun.exe 的错误当作当前版本无法再封装的依据。
+2. 在用户实际项目根下选一个不存在的直接子目录作为 DEST，独立工作区另选全新 STAGE。创建用 draft create --plan PLAN --output STAGE --destination DEST，修订用 draft edit SOURCE --plan PLAN --output STAGE --destination DEST。保留原稿，外部媒体放在稳定位置，保持导入路径有效。
+3. 对 STAGE 运行 draft validate，检查轨道、时长、源路径与节点摘要。可在 STAGE 放置取自本片的 draft_cover.jpg。安装时记录封面路径、项目根、更新时间与可见性。只生成预览、安装包或草稿 JSON 的任务到此尚无首页登记。
+4. 剪映仍在运行时等待自然退出，不强关。通过正式入口执行 draft install-copy STAGE，核对 registered、destination、交易回执与原索引备份。脚本以字节匹配 tasklist 进程名，避免中文系统提示解码失败。进程查询失败须先排查，不得跳过占用检查。
+5. 在实际 root_meta_info.json 的 all_draft_store 中按 draft_id 查新条目，应恰好一条。核对 draft_fold_path、draft_json_file、tm_duration、tm_draft_modified、draft_is_invisible 和封面路径，确认原条目保留。执行 draft validate DEST，与安装前节点摘要对照。索引变化或重名时先检查事务记录，禁止重复追加、整表覆盖或移除用户项目。
+6. 需要首页验收时，按用户要求打开剪映，检查本地草稿卡片名称、封面和时长。分开报告文件生成、原生读回、登记、首页可见、编辑器播放。

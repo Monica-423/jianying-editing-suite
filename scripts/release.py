@@ -10,7 +10,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = "third-party/jianying-draft-collab/"
 SKILL = VENDOR + "skills/jianying-draft-collab/"
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 PUBLIC = {
     "README.md", "README.en.md", "INSTALL_PROMPT.md", "INSTALL_PROMPT.en.md",
     "AGENTS.md", "AGENTS.en.md", "VERIFICATION.md", "LICENSE", "NOTICE",
