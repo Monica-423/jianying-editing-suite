@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { attribution, command, ensure, git, label, line, read, safe, save, within, write } from './io.mjs';
-import { discoveryRoots, readDiscoveryRoots } from './discovery.mjs';
+import { attribution, command, ensure, git, label, line, read, safe, save, write } from './io.mjs';
 
 export const core = [
-  'asc.mjs', 'GUIDE.md', 'repair/SKILL.md', 'lib/io.mjs', 'lib/hosts.mjs', 'lib/discovery.mjs',
-  'lib/task.mjs', 'lib/rules.mjs', 'lib/env.mjs', 'lib/pack.mjs', 'lib/knowledge.mjs'
+  'asc.mjs', 'asc.ps1', 'GUIDE.md', 'ASC-RUN.md', 'repair/SKILL.md', 'lib/io.mjs', 'lib/hosts.mjs',
+  'lib/discovery.mjs', 'lib/task.mjs', 'lib/rules.mjs', 'lib/env.mjs', 'lib/pack.mjs',
+  'lib/knowledge.mjs', 'lib/compact.mjs', 'lib/ensure.mjs'
 ];
 export const required = ['skill.json', 'adapter.mjs', 'guide.md', 'okf/index.md'];
 const configFiles = ['package.json', 'package-lock.json'];
@@ -45,9 +45,6 @@ export function inspectDomain(src) {
 export function generate(kind, base, input, opts) {
   const message = attribution(opts.harness, opts.model);
   const destination = resolve(line(opts.out));
-  const roots = discoveryRoots(destination, readDiscoveryRoots(opts['discovery-roots']));
-  ensure(kind === 'hub' || !roots.some(root => within(root, destination)),
-    'Build the suite outside Skill discovery roots and use bind for distribution');
   ensure(!existsSync(destination), 'Destination exists: ' + destination);
   mkdirSync(dirname(destination), { recursive: true });
   const parent = realpathSync(dirname(destination));
@@ -56,7 +53,7 @@ export function generate(kind, base, input, opts) {
     let name;
     if (kind === 'hub') {
       name = 'asc-hub';
-      copy(join(base, 'hub'), stage, ['heartbeat.mjs', 'README.md']);
+      copy(join(base, 'hub'), stage, ['heartbeat.mjs', 'asc-hook.mjs', 'README.md']);
       copy(join(base, 'cell/lib'), stage, ['io.mjs']);
       save(join(stage, 'registry.json'), { suites: [] });
     } else {
@@ -105,5 +102,5 @@ export function generate(kind, base, input, opts) {
 
 export function stub(skill, guide) {
   return ['---', 'name: ' + label(skill.name), 'description: ' + JSON.stringify(line(skill.description)), '---',
-    '', 'Read ' + JSON.stringify(guide) + ' and follow the task-specific instructions from the user project.', ''].join('\n');
+    '', 'Read ' + JSON.stringify(guide) + ' first. It loads the ASC runtime instructions and the domain workflow.', ''].join('\n');
 }

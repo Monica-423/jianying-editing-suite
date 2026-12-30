@@ -2,7 +2,6 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep, isAbsolute } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 
 export function ensure(ok, reason) {
   if (!ok) throw new Error(reason);
@@ -63,6 +62,7 @@ export function save(file, data) {
 // SQLite releases the OS lock even when a process is killed mid-operation.
 export async function exclusive(dir, fn) {
   mkdirSync(dir, { recursive: true });
+  const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(safe(dir, 'lock.sqlite'));
   try {
     db.exec('PRAGMA busy_timeout=60000; BEGIN IMMEDIATE');
@@ -87,7 +87,9 @@ export function command(dir, program, args, options = {}) {
 export function git(root, ...args) {
   const env = { ...process.env };
   for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY']) delete env[key];
-  return command(root, 'git', args, { env });
+  const program = env.ASC_GIT || 'git';
+  ensure(!env.ASC_GIT || isAbsolute(program), 'ASC_GIT must be an absolute executable path');
+  return command(root, program, args, { env });
 }
 
 export function repo(root) {
