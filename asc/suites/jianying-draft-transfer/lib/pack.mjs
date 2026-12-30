@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { attribution, command, ensure, git, label, line, read, safe, save, write } from './io.mjs';
+import { validateCellTopology } from './topology.mjs';
 
 export const core = [
   'asc.mjs', 'asc.ps1', 'GUIDE.md', 'ASC-RUN.md', 'repair/SKILL.md', 'lib/io.mjs', 'lib/hosts.mjs',
   'lib/discovery.mjs', 'lib/task.mjs', 'lib/rules.mjs', 'lib/env.mjs', 'lib/pack.mjs',
-  'lib/knowledge.mjs', 'lib/compact.mjs', 'lib/ensure.mjs'
+  'lib/knowledge.mjs', 'lib/compact.mjs', 'lib/ensure.mjs', 'lib/topology.mjs', 'lib/resolve.mjs'
 ];
 export const required = ['skill.json', 'adapter.mjs', 'guide.md', 'okf/index.md'];
 const configFiles = ['package.json', 'package-lock.json'];
@@ -39,6 +40,7 @@ export function inspectDomain(src) {
     if (name === 'okf/index.md') ensure(meta.okf_version === '0.3', 'Expected OKF 0.3');
     else if (!/\/(index|log)\.md$/.test(name)) line(meta.type);
   }
+  validateCellTopology(src, skill, names);
   return { skill, names };
 }
 
@@ -54,7 +56,7 @@ export function generate(kind, base, input, opts) {
     if (kind === 'hub') {
       name = 'asc-hub';
       copy(join(base, 'hub'), stage, ['heartbeat.mjs', 'asc-hook.mjs', 'README.md']);
-      copy(join(base, 'cell/lib'), stage, ['io.mjs']);
+      copy(join(base, 'cell/lib'), stage, ['io.mjs', 'topology.mjs']);
       save(join(stage, 'registry.json'), { suites: [] });
     } else {
       const src = realpathSync(input);

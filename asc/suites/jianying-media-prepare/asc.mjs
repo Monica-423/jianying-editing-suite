@@ -8,8 +8,10 @@ import { environment } from './lib/env.mjs';
 import { bindings } from './lib/hosts.mjs';
 import { learn } from './lib/knowledge.mjs';
 import { generate, inspectDomain } from './lib/pack.mjs';
+import { resolveCapability } from './lib/resolve.mjs';
 import { publish, recover, snapshot } from './lib/rules.mjs';
 import { task } from './lib/task.mjs';
+import { compileContractCard } from './lib/topology.mjs';
 import * as adapter from './domain/adapter.mjs';
 
 if (Number(process.versions.node.split('.')[0]) < 24) {
@@ -95,6 +97,12 @@ async function runMaintenance(local, mode, live, discovery = []) {
 
 async function main() {
   repo(root);
+  if (op === 'contract') {
+    return compileContractCard(skill);
+  }
+  if (op === 'resolve') {
+    return resolveCapability(root, { contract: line(opts.contract), provider: opts.provider });
+  }
   if (op === 'check-host' && skill.name === 'skills-creat') {
     const folder = resolve(line(opts.host));
     const name = label(opts.name);
