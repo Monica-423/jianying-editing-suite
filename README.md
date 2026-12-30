@@ -73,4 +73,5 @@ python -B .\scripts\deploy.py --workspace $deploy status
 - **运行环境**：面向 Windows 11 x64，实测兼容剪映专业版 `11.9.3.14945` 与 `12.1.0.15067`；云端画面理解、配音与转写需在 `.local/runtime/.env` 配置 `VOLC_AGENT_API_KEY`，离线剪辑、乐谱配乐与草稿迁移无需密钥。
 - **登记提醒**：写入本机剪映首页索引前需先保存并退出剪映专业版；在剪映内手工保存过的草稿再次打包为便携 ZIP 时可能改变字幕样式，详见 [验收记录](VERIFICATION.md)。
 - **分支流**：`dev` → `test`（PR + Windows CI）→ `main`（PR + Windows CI），正式版附带源码 ZIP 与 `SHA256SUMS.txt`。
+- **ASC 2.0 细胞生态**：仓内 `asc/suites/` 9 套细胞快照遵循 **[生生 · Eve of RSI (ASC 2.0 v2.1)](https://github.com/yuxuan6426/eve-of-rsi)** 协议内核（支持 `asc.mjs ensure`、`asc.mjs compact` 与跨宿主壳层 Hook）。
 - **来源与许可**：整合自 [ClipSignal](https://github.com/yuxuan6426/clipsignal) 与 [jianying-draft-collab](https://github.com/yuxuan6426/jianying-draft-collab)，详细许可与归属见 [LICENSE](LICENSE) 与 [THIRD_PARTY.md](THIRD_PARTY.md)。

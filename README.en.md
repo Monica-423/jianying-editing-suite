@@ -56,4 +56,5 @@ python -B .\scripts\deploy.py --workspace $deploy status
 
 - Requires Windows 11 x64 and Jianying Pro (`11.9.3.14945` / `12.1.0.15067` verified). Cloud analysis/TTS/ASR require `VOLC_AGENT_API_KEY` in `.local/runtime/.env`; offline editing and transfer run without keys.
 - Exit Jianying Pro before registering drafts onto the home screen. Repackaging drafts manually saved inside Jianying may alter subtitle styling; see [VERIFICATION.md](VERIFICATION.md).
+- Built on **[ShengSheng · Eve of RSI (ASC 2.0 v2.1)](https://github.com/yuxuan6426/eve-of-rsi)**: all nine cell snapshots under `asc/suites/` carry the upgraded `ensure` / `compact` and cross-host shell-hook kernel.
 - Incorporates [ClipSignal](https://github.com/yuxuan6426/clipsignal) and [jianying-draft-collab](https://github.com/yuxuan6426/jianying-draft-collab). See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).

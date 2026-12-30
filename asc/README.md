@@ -1,6 +1,6 @@
 # ASC 2.0 suite snapshots
 
-This directory contains immutable source snapshots of the nine Jianying ASC 2.0 suites registered in the development workspace. The product repository remains the source for the Jianying application and its user installation workflow. ASC registration and deployment continue to use the separate ASC workspace.
+This directory contains immutable source snapshots of the nine Jianying ASC 2.0 suites (upgraded to the [ShengSheng · Eve of RSI v2.1](https://github.com/yuxuan6426/eve-of-rsi) `ensure` / `compact` kernel) registered in the development workspace. The product repository remains the source for the Jianying application and its user installation workflow. ASC registration and deployment continue to use the separate ASC workspace.
 
 `manifest.json` records the source commit for each suite. The snapshots contain each suite's ASC entry point, shared runtime, domain adapter, reference material, rules, and repair instructions. Local environments and task data are excluded by Git archive.
 
